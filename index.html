@@ -1,1178 +1,443 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Customer Experience & Review</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-grad: linear-gradient(135deg, #fffbeb 0%, #fef3c7 50%, #ffedd5 100%);
-      --card-bg: rgba(255, 255, 255, 0.97);
-      --primary: #ea580c;
-      --google-blue: #1a73e8;
-      --whatsapp-green: #16a34a;
-      --text-main: #0f172a;
-      --text-muted: #475569;
-      --border: #e2e8f0;
-      --pos-bg: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
-      --pos-border: #86efac;
-      --pos-text: #14532d;
-      --neg-bg: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
-      --neg-border: #fdba74;
-      --neg-text: #7c2d12;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      min-height: 100vh;
-      background: var(--bg-grad);
-      color: var(--text-main);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 18px 14px;
-    }
-
-    .container {
-      width: 100%;
-      max-width: 450px;
-      background: var(--card-bg);
-      border-radius: 28px;
-      padding: 26px 20px 22px;
-      box-shadow: 0 22px 50px -12px rgba(15, 23, 42, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.9) inset;
-      animation: popIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(15px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .header {
-      text-align: center;
-      margin-bottom: 18px;
-    }
-
-    .badge-top {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: linear-gradient(90deg, #fff7ed, #ffedd5);
-      color: var(--primary);
-      border: 1px solid #fed7aa;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 800;
-      margin-bottom: 10px;
-      box-shadow: 0 2px 8px rgba(234, 88, 12, 0.08);
-    }
-
-    .business-title {
-      font-size: 1.65rem;
-      font-weight: 800;
-      color: var(--text-main);
-      line-height: 1.2;
-      margin-bottom: 6px;
-      word-break: break-word;
-    }
-
-    .scan-tag {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: #16a34a;
-      margin-bottom: 6px;
-    }
-
-    .subtitle {
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    /* Interactive Mood & Star Box */
-    .mood-box {
-      background: #ffffff;
-      border: 1.5px solid #f1f5f9;
-      border-radius: 22px;
-      padding: 15px 12px;
-      text-align: center;
-      margin-bottom: 18px;
-      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.05);
-    }
-
-    .mood-emoji {
-      font-size: 2.4rem;
-      display: block;
-      margin-bottom: 4px;
-      animation: gentleBounce 2.5s infinite ease-in-out;
-    }
-
-    @keyframes gentleBounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-4px); }
-    }
-
-    .star-row {
-      display: flex;
-      justify-content: center;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-
-    .star-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 2.15rem;
-      line-height: 1;
-      color: #cbd5e1;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s;
-      padding: 2px 4px;
-    }
-
-    .star-btn.active {
-      color: #f59e0b;
-      transform: scale(1.1);
-      text-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
-    }
-
-    .mood-caption {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--primary);
-    }
-
-    /* Section Header */
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-      padding: 0 2px;
-    }
-
-    .section-title {
-      font-size: 0.8rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-    }
-
-    .shuffle-btn {
-      background: #fff7ed;
-      border: 1px solid #fed7aa;
-      color: var(--primary);
-      font-size: 0.78rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      transition: transform 0.15s, background 0.2s;
-    }
-
-    .shuffle-btn:active {
-      transform: scale(0.94);
-      background: #ffedd5;
-    }
-
-    /* 6 Options Grid (4 Positive Top + 2 Negative Bottom) */
-    .options-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 11px;
-      margin-bottom: 16px;
-    }
-
-    .option-chip {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
-      text-align: left;
-      padding: 14px 13px;
-      border-radius: 18px;
-      cursor: pointer;
-      transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s;
-      min-height: 82px;
-      position: relative;
-      user-select: none;
-    }
-
-    .option-chip:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 20px -6px rgba(15, 23, 42, 0.12);
-    }
-
-    .option-chip:active {
-      transform: scale(0.95);
-    }
-
-    .option-chip.positive {
-      background: var(--pos-bg);
-      border: 1.5px solid var(--pos-border);
-      color: var(--pos-text);
-      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.08);
-    }
-
-    .option-chip.negative {
-      background: var(--neg-bg);
-      border: 1.5px solid var(--neg-border);
-      color: var(--neg-text);
-      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.08);
-    }
-
-    .chip-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      margin-bottom: 5px;
-    }
-
-    .chip-icon {
-      font-size: 1.35rem;
-    }
-
-    .chip-tag {
-      font-size: 0.65rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      padding: 2px 7px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.75);
-    }
-
-    .chip-label {
-      font-size: 0.88rem;
-      font-weight: 800;
-      line-height: 1.25;
-    }
-
-    .footer-bar {
-      border-top: 1px dashed var(--border);
-      padding-top: 12px;
-      text-align: center;
-      font-size: 0.75rem;
-      color: #94a3b8;
-      font-weight: 600;
-      user-select: none;
-    }
-
-    /* 3-Second Auto-Redirect Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(6px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 410px;
-      background: #ffffff;
-      border-radius: 26px;
-      padding: 24px 20px;
-      text-align: center;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.3);
-      animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    @keyframes modalPop {
-      from { opacity: 0; transform: scale(0.92) translateY(10px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
-    }
-
-    .modal-icon-badge {
-      width: 60px;
-      height: 60px;
-      border-radius: 50%;
-      margin: 0 auto 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.9rem;
-      background: #f0fdf4;
-      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.15);
-    }
-
-    .modal-title {
-      font-size: 1.22rem;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 6px;
-    }
-
-    .modal-sub {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #15803d;
-      margin-bottom: 12px;
-    }
-
-    .copied-preview-box {
-      background: #f8fafc;
-      border: 1.5px dashed #cbd5e1;
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text-main);
-      line-height: 1.45;
-      margin-bottom: 16px;
-      text-align: left;
-    }
-
-    /* 3-Second Animated Progress Bar */
-    .timer-wrap {
-      margin-bottom: 16px;
-    }
-
-    .timer-text {
-      font-size: 0.82rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin-bottom: 6px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #f59e0b, #ea580c);
-      border-radius: 999px;
-      transition: width 3s linear;
-    }
-
-    .btn-action {
-      width: 100%;
-      padding: 14px 16px;
-      border-radius: 14px;
-      border: none;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .btn-google {
-      background: var(--google-blue);
-      color: #ffffff;
-      box-shadow: 0 8px 20px -6px rgba(26, 115, 232, 0.5);
-    }
-
-    .btn-whatsapp {
-      background: var(--whatsapp-green);
-      color: #ffffff;
-      box-shadow: 0 8px 20px -6px rgba(22, 163, 74, 0.45);
-    }
-
-    .btn-cancel {
-      background: #f1f5f9;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      padding: 10px;
-      margin-bottom: 0;
-    }
-
-    /* Admin Link & QR Builder (Locked for Customers) */
-    .admin-panel {
-      display: none;
-      margin-top: 22px;
-      padding-top: 18px;
-      border-top: 2px dashed var(--border);
-    }
-
-    .admin-panel.active {
-      display: block;
-    }
-
-    .admin-head {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: var(--primary);
-      margin-bottom: 12px;
-      text-align: center;
-    }
-
-    .field-label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-
-    .admin-input, .admin-select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.86rem;
-      margin-bottom: 10px;
-      background: #ffffff;
-    }
-
-    .byte-box {
-      background: #f8fafc;
-      border: 1.5px solid var(--border);
-      padding: 14px;
-      border-radius: 16px;
-      font-size: 0.78rem;
-      margin-top: 12px;
-      text-align: center;
-      word-break: break-all;
-    }
-
-    .qr-card {
-      background: #ffffff;
-      padding: 12px;
-      display: inline-block;
-      border-radius: 16px;
-      margin: 10px 0;
-      border: 1.5px solid #cbd5e1;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
-    }
-
-    .qr-shop-name {
-      font-size: 0.85rem;
-      font-weight: 800;
-      color: var(--text-main);
-      margin-bottom: 6px;
-    }
-
-    .qr-sub-tag {
-      font-size: 0.7rem;
-      font-weight: 700;
-      color: var(--primary);
-      margin-top: 6px;
-    }
-
-    .admin-btn-row {
-      display: flex;
-      gap: 8px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-top: 8px;
-    }
-  </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Review — Share Your Experience</title>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
 
-  <main class="container">
-    <div class="header">
-      <span id="categoryBadge" class="badge-top">✨ Tap Any Option for Instant Review</span>
-      <h1 id="bizNameHeading" class="business-title">Share Your Experience</h1>
-      <p class="scan-tag">📱 Scanned via QR / Tap via NFC</p>
-      <p class="subtitle">Select 1 highlight below — we'll copy your note & open Google or WhatsApp in 3 seconds!</p>
-    </div>
+  <!-- ═══════════════════════════════════════════════════════════════════
+       CUSTOMER REVIEW VIEW  (default /)
+       Responsive: single-column mobile → two-column desktop
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="customer-view" class="view-container customer-page">
+    <main class="customer-main">
+      <article class="review-card">
 
-    <!-- Joyful 5-Star Mood Box -->
-    <section class="mood-box">
-      <span id="moodEmoji" class="mood-emoji">🤩</span>
-      <div class="star-row" id="starRow">
-        <button type="button" class="star-btn active" onclick="setStars(1)">★</button>
-        <button type="button" class="star-btn active" onclick="setStars(2)">★</button>
-        <button type="button" class="star-btn active" onclick="setStars(3)">★</button>
-        <button type="button" class="star-btn active" onclick="setStars(4)">★</button>
-        <button type="button" class="star-btn active" onclick="setStars(5)">★</button>
-      </div>
-      <p id="moodCaption" class="mood-caption">Tap any card below — Auto-Copied in 1 Click!</p>
-    </section>
+        <!-- ─── Left / Top: Hero + Identity + Stars ─── -->
+        <div class="review-card__left">
+          <div class="cover-wrapper">
+            <img id="business-cover-img" src="" alt="" class="cover-img hidden">
+            <div id="cover-fallback" class="cover-fallback">
+              <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+            </div>
+            <div class="cover-gradient" aria-hidden="true"></div>
+          </div>
 
-    <!-- Dynamic 4 Positive + 2 Negative Section -->
-    <div class="section-head">
-      <span class="section-title">Quick Experience Highlights</span>
-      <button type="button" id="refreshOptionsBtn" class="shuffle-btn" onclick="renderDynamicSixOptions()">
-        🔄 New Options
-      </button>
-    </div>
+          <div class="identity-row">
+            <div id="business-logo-wrap" class="logo-badge">
+              <img id="business-logo-img" src="" alt="" class="logo-img hidden">
+              <svg id="business-logo-fallback" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3L4.5 7.5v9L12 21l7.5-4.5v-9L12 3z"></path>
+                <path d="M12 21v-9"></path>
+                <path d="M19.5 7.5L12 12 4.5 7.5"></path>
+              </svg>
+            </div>
+            <div class="identity-text">
+              <span id="business-name" class="business-name">Bistro Meridian</span>
+              <span id="business-address" class="business-address">412 Oakridge Ave · Portland</span>
+            </div>
+          </div>
 
-    <!-- Pre-rendered Fallback Options (Top 4 Positive, Bottom 2 Negative) -->
-    <div id="optionsGrid" class="options-grid">
-      <button type="button" class="option-chip positive" onclick="triggerFlow('positive', 'Warm & Polite Staff', 'Had a wonderful visit! The staff was super polite and welcoming throughout.')">
-        <div class="chip-top"><span class="chip-icon">🌟</span><span class="chip-tag">Google ★</span></div>
-        <span class="chip-label">Warm & Polite Staff</span>
-      </button>
-      <button type="button" class="option-chip positive" onclick="triggerFlow('positive', 'Quick & Smooth Service', 'Service was super quick and smooth without any unnecessary waiting!')">
-        <div class="chip-top"><span class="chip-icon">⚡</span><span class="chip-tag">Google ★</span></div>
-        <span class="chip-label">Quick & Smooth Service</span>
-      </button>
-      <button type="button" class="option-chip positive" onclick="triggerFlow('positive', 'Clean & Great Vibe', 'Loved the clean setup and positive ambience of this place.')">
-        <div class="chip-top"><span class="chip-icon">✨</span><span class="chip-tag">Google ★</span></div>
-        <span class="chip-label">Clean & Great Vibe</span>
-      </button>
-      <button type="button" class="option-chip positive" onclick="triggerFlow('positive', 'Great Value for Money', 'Great quality at a very fair price—definitely worth visiting!')">
-        <div class="chip-top"><span class="chip-icon">💎</span><span class="chip-tag">Google ★</span></div>
-        <span class="chip-label">Great Value for Money</span>
-      </button>
-      <button type="button" class="option-chip negative" onclick="triggerFlow('negative', 'Wait Time Was Long', 'Hi Owner, my visit had a longer wait time today. Please look into this.')">
-        <div class="chip-top"><span class="chip-icon">⏳</span><span class="chip-tag">Owner Chat</span></div>
-        <span class="chip-label">Wait Time Was Long</span>
-      </button>
-      <button type="button" class="option-chip negative" onclick="triggerFlow('negative', 'Service Needs Focus', 'Hi Owner, I felt the service and attention could be improved during my visit.')">
-        <div class="chip-top"><span class="chip-icon">💬</span><span class="chip-tag">Owner Chat</span></div>
-        <span class="chip-label">Service Needs Focus</span>
-      </button>
-    </div>
-        <!-- Clean Footer (No 3-Tap Trigger - Safe from Customer Taps) -->
-    <div class="footer-bar">
-      ⚡ Powered by Smart Review System
-    </div>
-
-    <!-- Admin Link & QR Builder Panel (Blocked on Customer Links) -->
-    <section id="adminSection" class="admin-panel">
-      <div class="admin-head">🛠️ Admin Client Link & QR Generator</div>
-
-      <label class="field-label" for="admBizName">Business Name</label>
-      <input type="text" id="admBizName" class="admin-input" maxlength="60" placeholder="e.g., Tulsi Snacks" />
-
-      <label class="field-label" for="admCategory">Select Shop Category</label>
-      <select id="admCategory" class="admin-select">
-        <option value="g">🌐 Universal (All Businesses)</option>
-        <option value="f">🍔 Food, Cafe & Restaurant</option>
-        <option value="s">✂️ Salon, Spa & Makeover</option>
-        <option value="r">🛍️ Retail & Showroom</option>
-      </select>
-
-      <label class="field-label" for="admGoogleUrl">Google Review Link (HTTPS)</label>
-      <input type="url" id="admGoogleUrl" class="admin-input" placeholder="https://maps.app.goo.gl/..." />
-
-      <label class="field-label" for="admPhone">Owner WhatsApp Number</label>
-      <input type="tel" id="admPhone" class="admin-input" placeholder="918623854113" />
-
-      <button type="button" class="btn-action btn-google" onclick="generateClientLink()">
-        🔗 Generate Client Link & QR Code
-      </button>
-
-      <div id="admOutputBox" class="byte-box" style="display:none;">
-        <div id="utf8ByteCount" style="font-weight:800; margin-bottom:6px;"></div>
-
-        <!-- Live Generated QR Card -->
-        <div class="qr-card">
-          <div id="qrShopTitle" class="qr-shop-name">Shop QR Code</div>
-          <img id="qrCodeImg" src="" alt="Client QR Code" style="width: 170px; height: 170px; display: block; margin: 0 auto;" />
-          <div class="qr-sub-tag">📱 Scan for Instant Google Review</div>
+          <section class="rating-section">
+            <div class="section-header">
+              <h1 class="section-headline">How was your visit?</h1>
+              <p id="rating-subcopy" class="section-subcopy">Select a rating and share what made your visit memorable.
+              </p>
+            </div>
+            <div class="star-container">
+              <div class="star-meta-row">
+                <span class="step-label">Step 1 · Tap to rate</span>
+                <span id="rating-label" class="rating-pill">Tap a star</span>
+              </div>
+              <div id="star-group" class="star-group" role="radiogroup" aria-label="Overall rating from 1 to 5 stars">
+                <button type="button" role="radio" aria-checked="false" aria-label="1 star" data-star="1"
+                  class="star-btn">
+                  <svg class="star-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.5z">
+                    </path>
+                  </svg>
+                </button>
+                <button type="button" role="radio" aria-checked="false" aria-label="2 stars" data-star="2"
+                  class="star-btn">
+                  <svg class="star-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.5z">
+                    </path>
+                  </svg>
+                </button>
+                <button type="button" role="radio" aria-checked="false" aria-label="3 stars" data-star="3"
+                  class="star-btn">
+                  <svg class="star-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.5z">
+                    </path>
+                  </svg>
+                </button>
+                <button type="button" role="radio" aria-checked="false" aria-label="4 stars" data-star="4"
+                  class="star-btn">
+                  <svg class="star-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.5z">
+                    </path>
+                  </svg>
+                </button>
+                <button type="button" role="radio" aria-checked="false" aria-label="5 stars" data-star="5"
+                  class="star-btn">
+                  <svg class="star-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.5z">
+                    </path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </section>
         </div>
 
-        <div id="generatedUrlText" style="color:var(--google-blue); margin: 8px 0; font-size: 0.74rem;"></div>
+        <!-- ─── Right / Bottom: Tags + Comment + CTA ─── -->
+        <div class="review-card__right">
 
-        <div class="admin-btn-row">
-          <button type="button" class="shuffle-btn" onclick="copyGeneratedLink()">📋 Copy NFC Link</button>
-          <button type="button" class="shuffle-btn" onclick="downloadQrImage()">⬇️ Open / Save QR</button>
+          <!-- Step 1: Highlights + Comment + Action -->
+          <div id="step-1-view" class="step-view">
+            <section class="highlights-section">
+              <div class="highlights-header">
+                <div class="highlights-meta-row">
+                  <span class="step-label">Step 2 · Pick what stood out</span>
+                  <button id="more-options-btn" type="button" class="more-options-btn">More options ↻</button>
+                </div>
+                <h2 class="highlights-title">What stood out?</h2>
+              </div>
+
+              <div id="positive-highlights-grid" class="highlights-grid"></div>
+
+              <div class="divider-row" role="separator">
+                <div class="divider-line"></div>
+                <span class="divider-text">Something we can improve?</span>
+                <div class="divider-line"></div>
+              </div>
+
+              <div id="negative-highlights-grid" class="highlights-grid"></div>
+
+              <!-- Optional Comment -->
+              <div class="comment-area">
+                <div id="toggle-note-wrapper" class="toggle-note-wrapper">
+                  <button id="toggle-note-btn" type="button" aria-expanded="false">
+                    <span class="material-symbols-outlined note-icon" aria-hidden="true">edit_note</span>
+                    <span class="toggle-note-text">Add a written comment (optional)</span>
+                  </button>
+                </div>
+                <div id="note-container" class="note-container hidden">
+                  <div class="note-header">
+                    <label for="review-note" class="note-label">Your comment (optional)</label>
+                  </div>
+                  <textarea id="review-note" rows="2" placeholder="Share any additional details..."></textarea>
+                </div>
+              </div>
+            </section>
+
+            <!-- CTA -->
+            <section class="cta-section">
+              <button id="continue-btn" type="button" class="btn-primary btn-shimmer">
+                <span id="continue-btn-label">Copy & Open Google Review</span>
+                <span id="continue-btn-icon" class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+              </button>
+              <p id="cta-helper-text" class="cta-helper">Your review is written & copied automatically — just tap Paste
+                on Google.</p>
+              <div id="flow-micro-strip" class="flow-strip">
+                <span>1. Pick tags</span>
+                <span aria-hidden="true">→</span>
+                <span>2. Auto-copied</span>
+                <span aria-hidden="true">→</span>
+                <span>3. Paste on Google</span>
+              </div>
+            </section>
+          </div>
+
+          <!-- Step 2: Success Screen -->
+          <section id="success-screen-view" class="success-view hidden">
+            <div class="success-icon-wrap">
+              <svg class="success-svg" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+                <circle class="check-circle-anim" cx="26" cy="26" r="24" stroke="var(--theme-primary)"
+                  stroke-width="2.5"></circle>
+                <path class="check-mark-anim" d="M15 27l7 7 15-15" stroke="var(--theme-primary)" stroke-width="3"
+                  stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <div class="success-text">
+              <h2 class="success-heading">Thank you for your feedback</h2>
+              <p id="success-subcopy" class="success-subcopy">Your message has been delivered directly to the team.</p>
+            </div>
+            <button id="done-reset-btn" type="button" class="btn-outline">Back to start</button>
+          </section>
         </div>
-      </div>
-    </section>
-  </main>
 
-  <!-- 3-Second Auto-Redirect Popup Modal -->
-  <div id="redirectModal" class="modal-backdrop">
-    <div class="modal-card">
-      <div id="modalIconBadge" class="modal-icon-badge">🎉</div>
-      <h2 id="modalTitle" class="modal-title">Review Auto-Copied!</h2>
-      <p id="modalSub" class="modal-sub">✓ Ready to paste on Google Maps</p>
+      </article>
 
-      <div id="copiedPreviewBox" class="copied-preview-box"></div>
-
-      <div class="timer-wrap">
-        <p id="timerText" class="timer-text">Opening in 3 seconds...</p>
-        <div class="progress-track">
-          <div id="progressFill" class="progress-fill"></div>
-        </div>
-      </div>
-
-      <button type="button" id="instantGoBtn" class="btn-action btn-google">
-        🚀 Open Now
-      </button>
-      <button type="button" class="btn-action btn-cancel" onclick="cancelRedirect()">
-        Cancel / Change Option
-      </button>
-    </div>
+      <footer class="smart-review-footer">
+        <span class="footer-powered">Powered by</span>
+        <span class="footer-brand">
+          <svg class="footer-logo" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="14" height="14" rx="4" stroke="currentColor" stroke-width="1.35"></rect>
+            <path d="M8 4.2l1.05 2.45 2.45 1.05-2.45 1.05L8 11.2l-1.05-2.45L4.5 7.7l2.45-1.05L8 4.2z" fill="#C8A24E">
+            </path>
+          </svg>
+          Smart Review
+        </span>
+      </footer>
+    </main>
   </div>
 
-  <script>
-    /**************************************************************
-     * 1. SAFE PARAMETER PARSING & CYBER SECURITY SANITIZATION
-     **************************************************************/
-    function sanitizeText(str, maxLen) {
-      if (!str || typeof str !== "string") return "";
-      return str.trim().slice(0, maxLen);
-    }
 
-    function sanitizeSafeUrl(rawUrl) {
-      if (!rawUrl || typeof rawUrl !== "string") return "";
-      const trimmed = rawUrl.trim();
-      try {
-        const parsed = new URL(trimmed);
-        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-          // Strip unnecessary Google share tracking (?g_st=ac) to save 12+ NFC bytes
-          if (parsed.searchParams.has("g_st")) {
-            parsed.searchParams.delete("g_st");
-          }
-          return parsed.toString();
-        }
-      } catch (e) {}
-      return "";
-    }
+  <!-- ═══════════════════════════════════════════════════════════════════
+       ADMIN VIEW  (#myadmin)
+       ═══════════════════════════════════════════════════════════════════ -->
+  <div id="admin-view" class="view-container admin-page hidden">
 
-    function sanitizePhone(rawPhone) {
-      if (!rawPhone || typeof rawPhone !== "string") return "";
-      let digits = rawPhone.replace(/\D/g, "");
-      if (digits.length === 10) digits = "91" + digits;
-      return (digits.length >= 10 && digits.length <= 15) ? digits : "";
-    }
+    <header class="admin-header">
+      <div class="admin-header-inner">
+        <div class="admin-header-left">
+          <div class="admin-icon-badge">
+            <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+          </div>
+          <div>
+            <h1 class="admin-title">Business Appearance & Configuration</h1>
+            <p class="admin-subtitle">Configure branding, theme colours, highlights and generate a shareable client link
+              with QR code.</p>
+          </div>
+        </div>
+        <a href="#" onclick="location.hash='';location.reload();return false;" class="admin-badge-link">← Back to Review
+          Page</a>
+      </div>
+    </header>
 
-    const urlParams = new URLSearchParams(window.location.search);
-    const clientName = sanitizeText(urlParams.get("n"), 60);
-    const rawM = urlParams.get("m") || "";
-    const normalizedM = rawM && !rawM.startsWith("http") ? `https://${rawM}` : rawM;
-    const clientGoogleUrl = sanitizeSafeUrl(normalizedM);
-    const clientWhatsApp = sanitizePhone(urlParams.get("p"));
-    const clientCategory = sanitizeText(urlParams.get("c"), 2).toLowerCase() || "g";
+    <main class="admin-main">
+      <div class="admin-left">
 
-    // Strict check: Is this a customer-facing shop link?
-    const isCustomerLink = Boolean(clientName || clientGoogleUrl || clientWhatsApp);
+        <!-- 1. Category Presets -->
+        <section class="admin-card">
+          <div class="admin-card-header">
+            <h2 class="admin-card-title">1. Business Category Preset</h2>
+            <p class="admin-card-desc">Switch templates to preview how the frontend adapts across industries.</p>
+          </div>
+          <div id="preset-buttons" class="preset-buttons"></div>
+        </section>
 
-    if (clientName) {
-      document.getElementById("bizNameHeading").textContent = clientName;
-      document.title = clientName + " - Review";
-    }
+        <!-- 2. Business Details -->
+        <section class="admin-card">
+          <h2 class="admin-card-title">2. Business Details</h2>
+          <div class="form-grid-2">
+            <label class="form-label">
+              <span class="form-label-text">Business Name</span>
+              <input id="admin-name" type="text" value="Bistro Meridian" class="form-input">
+            </label>
+            <label class="form-label">
+              <span class="form-label-text">Address / Location</span>
+              <input id="admin-address" type="text" value="412 Oakridge Ave · Portland" class="form-input">
+            </label>
+          </div>
+          <label class="form-label">
+            <span class="form-label-text">Google Review URL</span>
+            <input id="admin-google-url" type="url" value=""
+              placeholder="https://search.google.com/local/writereview?placeid=..." class="form-input">
+          </label>
+          <label class="form-label">
+            <span class="form-label-text">Owner WhatsApp Number (with country code, e.g., 919876543210)</span>
+            <input id="admin-whatsapp" type="text" value="" placeholder="e.g. 919876543210" class="form-input">
+          </label>
+        </section>
 
-    const BADGE_MAP = {
-      g: "✨ Tap Any Option for Instant Review",
-      f: "🍽️ Loved the Food? Tap Any Highlight!",
-      s: "💇‍♀️ Loved Your Look? Tap Any Highlight!",
-      r: "🛍️ Happy Shopping? Tap Any Highlight!"
-    };
-    document.getElementById("categoryBadge").textContent = BADGE_MAP[clientCategory] || BADGE_MAP.g;
+        <!-- 3. Logo & Cover Photo -->
+        <section class="admin-card">
+          <h2 class="admin-card-title">3. Logo & Cover Photo</h2>
+          <p class="admin-card-desc">Upload directly from your device (auto-compressed) or paste a direct image URL.</p>
+          <div class="form-grid-2">
+            <div class="form-label">
+              <span class="form-label-text">Logo Photo (Direct Upload)</span>
+              <input id="admin-logo-file" type="file" accept="image/*" class="form-input">
+              <span id="logo-upload-status" class="tags-hint"></span>
+              <input id="admin-logo-url" type="url" value="" placeholder="Or paste Logo URL (https://...)"
+                class="form-input" style="margin-top:6px;">
+            </div>
+            <div class="form-label">
+              <span class="form-label-text">Cover Photo (Direct Upload)</span>
+              <input id="admin-cover-file" type="file" accept="image/*" class="form-input">
+              <span id="cover-upload-status" class="tags-hint"></span>
+              <input id="admin-cover-url" type="url" value="" placeholder="Or paste Cover URL (https://...)"
+                class="form-input" style="margin-top:6px;">
+            </div>
+          </div>
+        </section>
 
-    /**************************************************************
-     * 2. 4 POSITIVE (TOP) + 2 NEGATIVE (BOTTOM) DYNAMIC POOLS
-     **************************************************************/
-    const UNIVERSAL_POS = [
-      {
-        icon: "🌟",
-        label: "Warm & Polite Staff",
-        templates: [
-          "Had a wonderful visit! The staff was super polite and welcoming throughout.",
-          "Really appreciated how courteous and helpful everyone was today.",
-          "Great hospitality—the team made my visit completely smooth and pleasant."
-        ]
-      },
-      {
-        icon: "⚡",
-        label: "Quick & Smooth Service",
-        templates: [
-          "Service was prompt and well-organized without any unnecessary waiting.",
-          "Everything was handled smoothly and right on time!",
-          "Impressed by how fast and hassle-free the entire experience was."
-        ]
-      },
-      {
-        icon: "✨",
-        label: "Clean & Great Ambience",
-        templates: [
-          "Loved the clean setup and comfortable vibe of the place.",
-          "Very neat, hygienic, and pleasant atmosphere to visit.",
-          "The ambience is refreshing and really well-maintained."
-        ]
-      },
-      {
-        icon: "💎",
-        label: "Great Value for Money",
-        templates: [
-          "Fair pricing for the quality and attention they provide.",
-          "Definitely worth the visit—solid quality at a reasonable price.",
-          "Great balance of quality and pricing, felt 100% worth it."
-        ]
-      },
-      {
-        icon: "🎯",
-        label: "Top-Notch Quality",
-        templates: [
-          "The quality exceeded my expectations today. Highly recommended!",
-          "Consistent quality and genuine attention to detail.",
-          "Really happy with the high standard maintained here."
-        ]
-      },
-      {
-        icon: "😊",
-        label: "Helpful Guidance",
-        templates: [
-          "They patiently answered my questions and guided me really well.",
-          "Helpful suggestions from the staff without being pushy at all.",
-          "Very approachable team who genuinely care about customer satisfaction."
-        ]
-      },
-      {
-        icon: "🏆",
-        label: "Highly Recommended",
-        templates: [
-          "Overall a super smooth experience, would happily recommend to friends and family.",
-          "Glad I visited today—will definitely come back again!",
-          "A reliable spot with consistent service and positive energy."
-        ]
-      },
-      {
-        icon: "👌",
-        label: "Attention to Detail",
-        templates: [
-          "Small details were taken care of really thoughtfully.",
-          "You can tell they put genuine effort into getting everything right.",
-          "Careful, attentive service that truly stood out today."
-        ]
-      }
-    ];
+        <!-- 4. Theme Colours -->
+        <section class="admin-card">
+          <h2 class="admin-card-title">4. Theme Colours</h2>
+          <div class="color-grid">
+            <label class="color-label">
+              <span class="form-label-text">Primary</span>
+              <div class="color-input-wrap">
+                <input id="admin-color-primary" type="color" value="#123C33" class="color-input">
+                <span id="admin-hex-primary" class="color-hex">#123C33</span>
+              </div>
+            </label>
+            <label class="color-label">
+              <span class="form-label-text">Secondary</span>
+              <div class="color-input-wrap">
+                <input id="admin-color-secondary" type="color" value="#C8A24E" class="color-input">
+                <span id="admin-hex-secondary" class="color-hex">#C8A24E</span>
+              </div>
+            </label>
+            <label class="color-label">
+              <span class="form-label-text">Background</span>
+              <div class="color-input-wrap">
+                <input id="admin-color-background" type="color" value="#FAF6EE" class="color-input">
+                <span id="admin-hex-background" class="color-hex">#FAF6EE</span>
+              </div>
+            </label>
+            <label class="color-label">
+              <span class="form-label-text">Button</span>
+              <div class="color-input-wrap">
+                <input id="admin-color-button" type="color" value="#123C33" class="color-input">
+                <span id="admin-hex-button" class="color-hex">#123C33</span>
+              </div>
+            </label>
+          </div>
+        </section>
 
-    const UNIVERSAL_NEG = [
-      {
-        icon: "⏳",
-        label: "Wait Time Was Long",
-        templates: [
-          "Hi, my visit had a longer wait time than expected today. Hope you can speed this up.",
-          "Hi Owner, service took a bit too long during my visit today. Sharing this privately so you can improve."
-        ]
-      },
-      {
-        icon: "🧹",
-        label: "Cleanliness Issue",
-        templates: [
-          "Hi, a bit more attention to cleanliness and upkeep would make the experience much better.",
-          "Hi Owner, hygiene and maintenance needed more attention during my visit today."
-        ]
-      },
-      {
-        icon: "💬",
-        label: "Staff Behaviour / Support",
-        templates: [
-          "Hi, staff coordination and responsiveness could be more attentive.",
-          "Hi Owner, I felt the staff communication could have been more helpful today."
-        ]
-      },
-      {
-        icon: "💸",
-        label: "Billing / Pricing Issue",
-        templates: [
-          "Hi, had a concern regarding the billing/pricing clarity during my visit today.",
-          "Hi Owner, felt the pricing or billing details could be handled more transparently."
-        ]
-      }
-    ];
+        <!-- 5. Sentiment Routing & Tags -->
+        <section class="admin-card">
+          <h2 class="admin-card-title">5. Sentiment Routing & Tags</h2>
+          <p class="admin-card-desc">Control which ratings route to public Google sharing vs. private manager feedback.
+          </p>
+          <label class="form-label">
+            <span class="form-label-text">Positive Rating Threshold</span>
+            <select id="admin-threshold" class="form-input">
+              <option value="4">4–5 Stars Positive · 1–3 Stars Constructive (Recommended)</option>
+              <option value="5">5 Stars Only Positive · 1–4 Stars Constructive</option>
+              <option value="3">3–5 Stars Positive · 1–2 Stars Constructive</option>
+            </select>
+          </label>
 
-    const CATEGORY_EXTRAS = {
-      f: {
-        pos: [
-          {
-            icon: "🍲",
-            label: "Fresh & Tasty Food",
-            templates: [
-              "The food was served fresh and tasted amazing!",
-              "Loved the flavors and freshness of everything we ordered today.",
-              "Delicious food with great taste and neat presentation."
-            ]
-          },
-          {
-            icon: "☕",
-            label: "Great Menu & Portions",
-            templates: [
-              "Good variety on the menu and generous portion sizes.",
-              "Really happy with the menu selection and taste consistency!"
-            ]
-          }
-        ],
-        neg: [
-          {
-            icon: "🌡️",
-            label: "Food Taste / Temp Issue",
-            templates: [
-              "Hi Owner, the food temperature and seasoning weren't up to the mark today.",
-              "Hi, taste could be improved on the items we ordered today."
-            ]
-          }
-        ]
-      },
-      s: {
-        pos: [
-          {
-            icon: "💇",
-            label: "Awesome Styling Result",
-            templates: [
-              "Really happy with how my haircut and styling turned out today!",
-              "The stylist understood exactly what I wanted and gave a great look."
-            ]
-          },
-          {
-            icon: "🧴",
-            label: "Hygienic & Relaxing",
-            templates: [
-              "Clean station, sanitized tools, and very relaxing service!",
-              "Appreciated the neat hygiene standards and skilled care."
-            ]
-          }
-        ],
-        neg: [
-          {
-            icon: "🪞",
-            label: "Rushed Styling Session",
-            templates: [
-              "Hi Owner, felt my styling session was rushed today and needed more attention.",
-              "Hi, had to wait past my appointment slot and the service felt hurried."
-            ]
-          }
-        ]
-      },
-      r: {
-        pos: [
-          {
-            icon: "🛍️",
-            label: "Great Collection",
-            templates: [
-              "Loved the variety and fresh collection available in the store!",
-              "Found exactly what I was looking for—great range of products."
-            ]
-          },
-          {
-            icon: "🧾",
-            label: "Fast Billing & Help",
-            templates: [
-              "Staff helped me pick the right item and billing was super quick!",
-              "Smooth shopping and hassle-free checkout experience."
-            ]
-          }
-        ],
-        neg: [
-          {
-            icon: "📦",
-            label: "Stock / Size Issue",
-            templates: [
-              "Hi Owner, several sizes/items I wanted were out of stock today.",
-              "Hi, counter queue and floor assistance took too long today."
-            ]
-          }
-        ]
-      }
-    };
+          <div class="tags-section">
+            <div class="tags-section-header">
+              <span class="form-label-text">Positive Highlight Tags</span>
+              <span class="tags-hint">Tap × to remove</span>
+            </div>
+            <div id="admin-positive-tags" class="tags-list"></div>
+            <form id="add-positive-form" class="tag-add-form">
+              <input id="new-positive-input" type="text" placeholder="Add positive tag (e.g. Patio Seating)"
+                class="form-input tag-input">
+              <button type="submit" class="btn-add-tag btn-add-positive">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span> Add
+              </button>
+            </form>
+          </div>
 
-    function shuffleArray(arr) {
-      const copy = arr.slice();
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        const temp = copy[i];
-        copy[i] = copy[j];
-        copy[j] = temp;
-      }
-      return copy;
-    }
+          <div class="tags-section tags-negative">
+            <div class="tags-section-header">
+              <span class="form-label-text">Constructive / Issue Tags</span>
+              <span class="tags-hint">Tap × to remove</span>
+            </div>
+            <div id="admin-negative-tags" class="tags-list"></div>
+            <form id="add-negative-form" class="tag-add-form">
+              <input id="new-negative-input" type="text" placeholder="Add issue tag (e.g. Noise Level)"
+                class="form-input tag-input">
+              <button type="submit" class="btn-add-tag btn-add-negative">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span> Add
+              </button>
+            </form>
+          </div>
+        </section>
 
-    function renderDynamicSixOptions() {
-      const grid = document.getElementById("optionsGrid");
-      if (!grid) return;
+        <!-- 6. Generate Client Link & QR -->
+        <section class="admin-card admin-card-generate">
+          <h2 class="admin-card-title">6. Generate Client Link & QR</h2>
+          <p class="admin-card-desc">Pack all settings into a shareable URL. Scan the QR code or copy the link.</p>
+          <button id="generate-link-btn" type="button" class="btn-primary btn-generate">
+            <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span>
+            Generate Client Link & QR
+          </button>
+          <div id="generated-output" class="generated-output hidden">
+            <div class="generated-url-row">
+              <input id="generated-url" type="text" readonly class="form-input generated-url-input">
+              <button id="copy-url-btn" type="button" class="btn-copy-url">
+                <span class="material-symbols-outlined" aria-hidden="true">content_copy</span> Copy
+              </button>
+            </div>
+            <div class="qr-wrapper">
+              <canvas id="qr-canvas"></canvas>
+              <button id="download-qr-btn" type="button" class="btn-outline btn-download-qr">
+                <span class="material-symbols-outlined" aria-hidden="true">download</span> Download QR as PNG
+              </button>
+            </div>
+          </div>
+        </section>
 
-      let posPool = UNIVERSAL_POS.slice();
-      let negPool = UNIVERSAL_NEG.slice();
+      </div>
 
-      if (CATEGORY_EXTRAS[clientCategory]) {
-        posPool = CATEGORY_EXTRAS[clientCategory].pos.concat(posPool);
-        negPool = CATEGORY_EXTRAS[clientCategory].neg.concat(negPool);
-      }
+      <!-- Right: Live Preview -->
+      <aside class="admin-right">
+        <div class="preview-header-row">
+          <span class="preview-label">Live Preview (390px)</span>
+        </div>
+        <div id="preview-shell" class="preview-shell">
+          <div class="preview-card">
+            <div id="preview-cover-wrap" class="preview-cover">
+              <img id="preview-cover-img" src="" alt="" class="preview-cover-img hidden">
+              <div id="preview-cover-fallback" class="preview-cover-fallback"></div>
+              <div class="cover-gradient" aria-hidden="true"></div>
+            </div>
+            <div class="preview-identity">
+              <div id="preview-logo-wrap" class="preview-logo">
+                <img id="preview-logo-img" src="" alt="" class="preview-logo-img hidden">
+                <span id="preview-logo-fallback" class="preview-logo-letter">B</span>
+              </div>
+              <div class="preview-identity-text">
+                <span id="preview-name" class="preview-name">Bistro Meridian</span>
+                <span id="preview-address" class="preview-address">412 Oakridge Ave · Portland</span>
+              </div>
+            </div>
+            <div class="preview-body">
+              <div class="preview-stars-row">
+                <span class="material-symbols-outlined star-filled">star</span>
+                <span class="material-symbols-outlined star-filled">star</span>
+                <span class="material-symbols-outlined star-filled">star</span>
+                <span class="material-symbols-outlined star-filled">star</span>
+                <span class="material-symbols-outlined star-empty-preview">star</span>
+              </div>
+              <div id="preview-highlights" class="preview-highlights"></div>
+              <div id="preview-cta-btn" class="preview-cta-btn">Continue</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </main>
 
-      // Pick 4 random Positive and 2 random Negative
-      const chosenPos = shuffleArray(posPool).slice(0, 4).map(item => ({ ...item, type: "positive" }));
-      const chosenNeg = shuffleArray(negPool).slice(0, 2).map(item => ({ ...item, type: "negative" }));
+    <footer class="smart-review-footer admin-footer">
+      <span class="footer-brand">
+        <svg class="footer-logo" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="14" height="14" rx="4" stroke="currentColor" stroke-width="1.35"></rect>
+          <path d="M8 4.2l1.05 2.45 2.45 1.05-2.45 1.05L8 11.2l-1.05-2.45L4.5 7.7l2.45-1.05L8 4.2z" fill="#C8A24E">
+          </path>
+        </svg>
+        Smart Review
+      </span>
+      <span class="footer-powered">·Customer Experience System</span>
+    </footer>
+  </div>
 
-      // Keep 4 Positive on TOP rows and 2 Negative on BOTTOM row
-      const finalSix = chosenPos.concat(chosenNeg);
-
-      grid.innerHTML = "";
-      finalSix.forEach(opt => {
-        const randomSentence = opt.templates[Math.floor(Math.random() * opt.templates.length)];
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "option-chip " + opt.type;
-
-        const topDiv = document.createElement("div");
-        topDiv.className = "chip-top";
-
-        const iconSpan = document.createElement("span");
-        iconSpan.className = "chip-icon";
-        iconSpan.textContent = opt.icon;
-
-        const tagSpan = document.createElement("span");
-        tagSpan.className = "chip-tag";
-        tagSpan.textContent = opt.type === "positive" ? "Google ★" : "Owner Chat";
-
-        topDiv.appendChild(iconSpan);
-        topDiv.appendChild(tagSpan);
-
-        const labelSpan = document.createElement("span");
-        labelSpan.className = "chip-label";
-        labelSpan.textContent = opt.label;
-
-        btn.appendChild(topDiv);
-        btn.appendChild(labelSpan);
-
-        btn.onclick = function () {
-          triggerFlow(opt.type, opt.label, randomSentence);
-        };
-
-        grid.appendChild(btn);
-      });
-    }
-
-    /**************************************************************
-     * 3. CLIPBOARD COPY + 3-SECOND AUTO-REDIRECT ENGINE
-     **************************************************************/
-    let redirectTimeout = null;
-    let countdownInterval = null;
-
-    async function copyToClipboard(text) {
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-          return true;
-        }
-      } catch (e) {}
-      try {
-        const temp = document.createElement("textarea");
-        temp.value = text;
-        temp.style.position = "fixed";
-        temp.style.opacity = "0";
-        document.body.appendChild(temp);
-        temp.focus();
-        temp.select();
-        const ok = document.execCommand("copy");
-        temp.remove();
-        return Boolean(ok);
-      } catch (e) {
-        return false;
-      }
-    }
-
-    async function triggerFlow(type, label, reviewText) {
-      clearTimers();
-
-      const copied = await copyToClipboard(reviewText);
-      const modal = document.getElementById("redirectModal");
-      const iconBadge = document.getElementById("modalIconBadge");
-      const titleEl = document.getElementById("modalTitle");
-      const subEl = document.getElementById("modalSub");
-      const previewEl = document.getElementById("copiedPreviewBox");
-      const timerText = document.getElementById("timerText");
-      const progressFill = document.getElementById("progressFill");
-      const instantGoBtn = document.getElementById("instantGoBtn");
-
-      previewEl.textContent = '"' + reviewText + '"';
-
-      let targetUrl = "";
-      if (type === "positive") {
-        const fallbackQuery = encodeURIComponent((clientName || "Business") + " Google Reviews");
-        targetUrl = clientGoogleUrl || ("https://www.google.com/maps/search/?api=1&query=" + fallbackQuery);
-
-        iconBadge.textContent = "🎉";
-        iconBadge.style.background = "#f0fdf4";
-        titleEl.textContent = copied ? "Review Auto-Copied!" : "Review Ready!";
-        subEl.style.color = "#15803d";
-        subEl.textContent = copied
-          ? "✓ Copied! Just long-press & Paste on Google Maps"
-          : "Tap & hold text above to copy for Google Maps";
-        instantGoBtn.className = "btn-action btn-google";
-        instantGoBtn.textContent = "🚀 Open Google Maps Now";
-      } else {
-        const msg = encodeURIComponent(
-          (clientName ? "[" + clientName + " Feedback] " : "") + reviewText
-        );
-        targetUrl = clientWhatsApp
-          ? ("https://wa.me/" + clientWhatsApp + "?text=" + msg)
-          : ("https://wa.me/?text=" + msg);
-
-        iconBadge.textContent = "💬";
-        iconBadge.style.background = "#fff7ed";
-        titleEl.textContent = "Connecting to Owner...";
-        subEl.style.color = "#c2410c";
-        subEl.textContent = "Sharing your feedback directly on WhatsApp for quick action";
-        instantGoBtn.className = "btn-action btn-whatsapp";
-        instantGoBtn.textContent = "💬 Open WhatsApp Now";
-      }
-
-      instantGoBtn.onclick = function () {
-        clearTimers();
-        window.location.href = targetUrl;
-      };
-
-      progressFill.style.transition = "none";
-      progressFill.style.width = "0%";
-      modal.classList.add("open");
-
-      void progressFill.offsetWidth;
-      progressFill.style.transition = "width 3s linear";
-      progressFill.style.width = "100%";
-
-      let secondsLeft = 3;
-      const destName = type === "positive" ? "Google Maps" : "WhatsApp";
-      timerText.textContent = "Redirecting to " + destName + " in " + secondsLeft + "s...";
-
-      countdownInterval = setInterval(function () {
-        secondsLeft -= 1;
-        if (secondsLeft > 0) {
-          timerText.textContent = "Redirecting to " + destName + " in " + secondsLeft + "s...";
-        } else {
-          timerText.textContent = "Opening " + destName + " now...";
-        }
-      }, 1000);
-
-      redirectTimeout = setTimeout(function () {
-        clearTimers();
-        window.location.href = targetUrl;
-      }, 3000);
-    }
-
-    function clearTimers() {
-      if (redirectTimeout) clearTimeout(redirectTimeout);
-      if (countdownInterval) clearInterval(countdownInterval);
-      redirectTimeout = null;
-      countdownInterval = null;
-    }
-
-    function cancelRedirect() {
-      clearTimers();
-      document.getElementById("redirectModal").classList.remove("open");
-    }
-
-    /**************************************************************
-     * 4. STAR BAR INTERACTION
-     **************************************************************/
-    function setStars(rating) {
-      const stars = document.querySelectorAll(".star-btn");
-      const emoji = document.getElementById("moodEmoji");
-      const caption = document.getElementById("moodCaption");
-      const emojis = { 1: "😟", 2: "😕", 3: "🙂", 4: "😄", 5: "🤩" };
-      const texts = {
-        1: "Tap an orange card below to message the owner directly!",
-        2: "Tell us what went wrong — tap an orange card below!",
-        3: "Tap any highlight below to share your experience!",
-        4: "Glad you liked it! Tap any green card for Google Review!",
-        5: "Awesome! Tap any green highlight — Auto-Copies in 1 Click!"
-      };
-      stars.forEach((btn, idx) => {
-        btn.classList.toggle("active", idx < rating);
-      });
-      emoji.textContent = emojis[rating] || "🤩";
-      caption.textContent = texts[rating] || texts[5];
-    }
-
-    /**************************************************************
-     * 5. LOCKED ADMIN ACCESS & LIVE QR CODE GENERATOR
-     **************************************************************/
-    function checkLockedAdminAccess() {
-      const adminBox = document.getElementById("adminSection");
-      const hashVal = window.location.hash.toLowerCase();
-      const isSecretUrl =
-        hashVal === "#myadmin" ||
-        hashVal === "#admin" ||
-        urlParams.get("admin") === "1871";
-
-      // Never show admin panel on a customer shop link
-      if (!isCustomerLink && isSecretUrl) {
-        adminBox.classList.add("active");
-      } else {
-        adminBox.classList.remove("active");
-      }
-    }
-
-    window.addEventListener("hashchange", checkLockedAdminAccess);
-    checkLockedAdminAccess();
-
-    let lastGeneratedUrl = "";
-    let lastQrImageUrl = "";
-
-    function generateClientLink() {
-      const nameVal = sanitizeText(document.getElementById("admBizName").value, 60);
-      const catVal = document.getElementById("admCategory").value;
-      const mapVal = sanitizeSafeUrl(document.getElementById("admGoogleUrl").value);
-      const phoneVal = sanitizePhone(document.getElementById("admPhone").value);
-
-      if (!nameVal || !mapVal || !phoneVal) {
-        alert("Please enter Business Name, valid HTTPS Google Link, and 10/12-digit WhatsApp number.");
-        return;
-      }
-
-      const base = window.location.origin + window.location.pathname;
-      const params = new URLSearchParams({ n: nameVal, m: mapVal, p: phoneVal });
-      if (catVal !== "g") params.set("c", catVal);
-
-      lastGeneratedUrl = base + "?" + params.toString();
-
-      // Generate Live QR Code Image
-      lastQrImageUrl =
-        "https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=10&data=" +
-        encodeURIComponent(lastGeneratedUrl);
-
-      document.getElementById("qrShopTitle").textContent = nameVal;
-      document.getElementById("qrCodeImg").src = lastQrImageUrl;
-
-      const utf8Bytes = new TextEncoder().encode(lastGeneratedUrl).length;
-      const byteEl = document.getElementById("utf8ByteCount");
-
-      if (utf8Bytes <= 137) {
-        byteEl.style.color = "#15803d";
-        byteEl.textContent = "✓ NFC Size: " + utf8Bytes + " UTF-8 bytes (Easily Fits NTAG213 - 144 bytes)";
-      } else {
-        byteEl.style.color = "#b91c1c";
-        byteEl.textContent = "⚠️ NFC Size: " + utf8Bytes + " bytes (Slightly long for NTAG213, works 100% on QR!)";
-      }
-
-      document.getElementById("generatedUrlText").textContent = lastGeneratedUrl;
-      document.getElementById("admOutputBox").style.display = "block";
-    }
-
-    async function copyGeneratedLink() {
-      if (!lastGeneratedUrl) return;
-      const ok = await copyToClipboard(lastGeneratedUrl);
-      alert(ok ? "Client NFC Link Copied!" : "Copy failed, select and copy manually.");
-    }
-
-    function downloadQrImage() {
-      if (!lastQrImageUrl) return;
-      window.open(lastQrImageUrl, "_blank");
-    }
-
-    // Initialize 4 Positive (Top) + 2 Negative (Bottom) options on page load
-    renderDynamicSixOptions();
-  </script>
+  <!-- QR Code library (lightweight, no backend) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+  <script src="app.js"></script>
 </body>
+
 </html>

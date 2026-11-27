@@ -1,0 +1,1233 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Share Your Experience — Bistro Meridian</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'star': '#C8A24E',
+        'star-empty': '#D8D1C2',
+        'star-container': '#FBF4E1',
+        'gold': '#C8A24E',
+        'gold-soft': '#F7EED7',
+        'success': '#14533D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'light-primary': '#123C33',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B5246',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#574B36',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#F7EED7',
+        'light-on-secondary-container': '#3B2F18',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FAF6EE',
+        'light-on-background': '#1B1D1A',
+        'light-surface': '#FAF6EE',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F7F2E7',
+        'light-surface-container': '#EFE8D8',
+        'light-surface-container-high': '#E6DEC9',
+        'light-on-surface': '#1B1D1A',
+        'light-on-surface-variant': '#54524B',
+        'light-outline': '#7D786C',
+        'light-outline-variant': '#E4DCCB',
+        'dark-primary': '#96D0D6',
+        'dark-on-primary': '#00363A',
+        'dark-primary-container': '#0F5257',
+        'dark-on-primary-container': '#89C4C9',
+        'dark-secondary': '#B4CBCD',
+        'dark-on-secondary': '#1F3436',
+        'dark-secondary-container': '#384D4F',
+        'dark-on-secondary-container': '#A6BDBF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111414',
+        'dark-on-background': '#E1E3E3',
+        'dark-surface': '#111414',
+        'dark-surface-container-lowest': '#0C0F0F',
+        'dark-surface-container-low': '#191C1C',
+        'dark-surface-container': '#1D2020',
+        'dark-surface-container-high': '#282A2B',
+        'dark-on-surface': '#E1E3E3',
+        'dark-on-surface-variant': '#BFC8C9',
+        'dark-outline': '#899293',
+        'dark-outline-variant': '#404849',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Manrope"', 'sans-serif'],
+        'label': ['"Manrope"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.7px', fontWeight: '800' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    :root {
+      --theme-primary: #123C33;
+      --theme-secondary: #C8A24E;
+      --theme-background: #FAF6EE;
+      --theme-button: #123C33;
+    }
+    html, body {
+      font-family: 'Manrope', sans-serif;
+      line-height: 1.5;
+      background-color: var(--theme-background) !important;
+    }
+    .theme-btn-primary {
+      background-color: var(--theme-button) !important;
+    }
+    .theme-logo-badge {
+      background-color: var(--theme-primary) !important;
+      border-color: var(--theme-secondary) !important;
+      color: var(--theme-secondary) !important;
+    }
+    .theme-highlight-selected {
+      background-color: var(--theme-primary) !important;
+      border-color: var(--theme-secondary) !important;
+    }
+    .theme-highlight-selected .theme-accent-icon {
+      color: var(--theme-secondary) !important;
+    }
+    .theme-highlight-negative {
+      background-color: #F8ECE8 !important;
+      border-color: #B85D43 !important;
+      color: #5C2314 !important;
+    }
+    .theme-highlight-negative .theme-accent-icon {
+      color: #B85D43 !important;
+    }
+    .btn-constructive {
+      background-color: #1B1D1A !important;
+      color: #FAF6EE !important;
+    }
+    .btn-constructive:hover {
+      background-color: #2B2E29 !important;
+    }
+    .option-card-positive {
+      background-color: #F4F8F5;
+      border: 1px solid #D3E1D8;
+      color: #1B1D1A;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+    }
+    .option-card-positive:hover {
+      background-color: #ECF3EE;
+    }
+    .option-card-positive.is-selected {
+      background-color: #FBF5E4;
+      border: 1px solid #C9A24B;
+      box-shadow: 0 2px 12px rgba(201, 162, 75, 0.18);
+      transform: scale(1.02);
+    }
+    @keyframes sparkle-pop {
+      0% { opacity: 0; transform: scale(0.4) rotate(-20deg); }
+      55% { opacity: 1; transform: scale(1.2) rotate(8deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .sparkle-badge-anim {
+      animation: sparkle-pop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .option-card-negative {
+      background-color: #F7F3ED;
+      border: 1px solid #D9C7BA;
+      color: #1B1D1A;
+      transition: transform 0.38s ease-out, opacity 0.38s ease-out, background-color 0.32s ease, border-color 0.32s ease;
+    }
+    .option-card-negative:hover {
+      background-color: #F2ECE3;
+    }
+    @keyframes calm-settle {
+      0% { opacity: 0.78; transform: translateY(0); }
+      100% { opacity: 1; transform: translateY(1px); }
+    }
+    .option-card-negative.is-selected {
+      background-color: #F3EAE1;
+      border: 1px solid #A8644E;
+      transform: translateY(1px);
+      animation: calm-settle 0.38s ease-out forwards;
+    }
+    .card-icon-thin {
+      font-variation-settings: 'FILL' 0, 'wght' 250, 'GRAD' 0, 'opsz' 24;
+    }
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .star-glow {
+      filter: drop-shadow(0 0 8px rgba(200, 162, 78, 0.5));
+    }
+    .btn-shimmer {
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(247, 238, 215, 0.22), transparent);
+      animation: shimmer-sweep 3.2s infinite;
+      pointer-events: none;
+    }
+    @keyframes shimmer-sweep {
+      0% { transform: translateX(-100%); }
+      45%, 100% { transform: translateX(100%); }
+    }
+    .check-circle-anim {
+      stroke-dasharray: 166;
+      stroke-dashoffset: 166;
+      animation: stroke-draw 0.55s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+    }
+    .check-mark-anim {
+      stroke-dasharray: 48;
+      stroke-dashoffset: 48;
+      animation: stroke-draw 0.35s cubic-bezier(0.65, 0, 0.45, 1) 0.4s forwards;
+    }
+    @keyframes stroke-draw {
+      100% { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .btn-shimmer::after { animation: none; }
+      .check-circle-anim, .check-mark-anim { animation: none; stroke-dashoffset: 0; }
+      .sparkle-badge-anim, .option-card-negative.is-selected { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full flex flex-col items-center justify-center px-gutter-lg lg:px-gutter-xl py-section" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <main class="w-full max-w-5xl">
+
+      <!-- Unified Boutique Desktop Card -->
+      <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-md overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
+        <!-- Left Column (5 cols): Backend-Configurable Hero Photo, Identity & 5-Star Tray -->
+        <div class="lg:col-span-5 flex flex-col border-b lg:border-b-0 lg:border-r border-light-outline-variant">
+          <div id="cover-wrapper" class="relative w-full h-52 bg-light-surface-container overflow-hidden">
+            <img id="business-cover-img" src alt class="hidden w-full h-52 object-cover">
+            <div id="cover-fallback" class="w-full h-52 bg-light-surface-container flex items-center justify-center text-light-on-surface-variant">
+              <span class="material-symbols-outlined text-[40px]" aria-hidden="true">storefront</span>
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent pointer-events-none" aria-hidden="true"></div>
+            <div id="verified-rating-badge" class="hidden absolute bottom-gutter-md right-gutter-md items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-gold shadow-sm">
+              <span id="verified-rating-text" class="font-label text-label-sm text-light-on-surface tabular-nums" data-design-text-token="label-sm"></span>
+            </div>
+          </div>
+
+          <div class="p-gutter-xl flex flex-col justify-between gap-gutter-xl flex-1">
+            <header class="flex items-center gap-gutter-md">
+              <div id="business-logo-wrap" class="theme-logo-badge w-12 h-12 rounded bg-light-primary text-gold border border-gold flex items-center justify-center shrink-0 shadow-sm overflow-hidden" aria-hidden="true">
+                <img id="business-logo-img" src alt class="hidden w-full h-full object-cover">
+                <svg id="business-logo-fallback" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3L4.5 7.5v9L12 21l7.5-4.5v-9L12 3z"></path>
+                  <path d="M12 21v-9"></path>
+                  <path d="M19.5 7.5L12 12 4.5 7.5"></path>
+                </svg>
+              </div>
+              <div class="flex flex-col gap-0.5 min-w-0">
+                <span id="business-name" class="font-headline font-extrabold text-[22px] lg:text-[26px] leading-[1.15] tracking-[-0.025em] text-light-on-surface truncate" data-design-text-token="title-md">Bistro Meridian</span>
+                <span id="business-address" class="font-body font-medium text-[13.5px] leading-[1.4] text-[#66726C] truncate" data-design-text-token="body-md">412 Oakridge Ave · Portland</span>
+              </div>
+            </header>
+
+            <section aria-labelledby="rating-heading" class="flex flex-col gap-5">
+              <div class="flex flex-col gap-1.5">
+                <h1 id="rating-heading" class="font-headline font-extrabold text-[28px] lg:text-[34px] leading-[1.14] tracking-[-0.025em] text-light-on-surface" data-design-text-token="headline-lg">How was your visit?</h1>
+                <p id="rating-subcopy" class="font-body font-normal text-[15px] leading-[1.55] text-[#66726C] max-w-[60ch]" data-design-text-token="body-lg">Select a rating and share what made your visit memorable.</p>
+              </div>
+
+              <div class="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label font-medium text-[13px] leading-[1.4] text-light-on-background/70">Step 1 · Tap to rate</span>
+                  <span id="rating-label" class="font-label font-medium text-[12.5px] leading-[1.4] text-light-on-surface-variant px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant tabular-nums" data-design-text-token="label-sm">Tap a star</span>
+                </div>
+
+                <div id="star-group" role="radiogroup" aria-label="Overall rating from 1 to 5 stars" class="grid grid-cols-5 gap-gutter-xs">
+                  <button type="button" role="radio" aria-checked="false" aria-label="1 star" data-star="1" class="star-btn min-h-[52px] rounded flex items-center justify-center text-star-empty hover:bg-light-surface-container-lowest active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-all duration-state-change ease-state-change">
+                    <svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.5z"></path></svg>
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" aria-label="2 stars" data-star="2" class="star-btn min-h-[52px] rounded flex items-center justify-center text-star-empty hover:bg-light-surface-container-lowest active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-all duration-state-change ease-state-change">
+                    <svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.5z"></path></svg>
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" aria-label="3 stars" data-star="3" class="star-btn min-h-[52px] rounded flex items-center justify-center text-star-empty hover:bg-light-surface-container-lowest active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-all duration-state-change ease-state-change">
+                    <svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.5z"></path></svg>
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" aria-label="4 stars" data-star="4" class="star-btn min-h-[52px] rounded flex items-center justify-center text-star-empty hover:bg-light-surface-container-lowest active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-all duration-state-change ease-state-change">
+                    <svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.5z"></path></svg>
+                  </button>
+                  <button type="button" role="radio" aria-checked="false" aria-label="5 stars" data-star="5" class="star-btn min-h-[52px] rounded flex items-center justify-center text-star-empty hover:bg-light-surface-container-lowest active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-all duration-state-change ease-state-change">
+                    <svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.85 5.77 6.37.93-4.61 4.49 1.09 6.35L12 17.04l-5.7 3 1.09-6.35-4.61-4.49 6.37-.93L12 2.5z"></path></svg>
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- Right Column (7 cols): Step 1 / Step 2 / Celebratory Success -->
+        <div class="lg:col-span-7 flex flex-col justify-between">
+
+          <!-- Step 1 -->
+          <div id="step-1-view" class="flex flex-col justify-between flex-1">
+            <section aria-labelledby="highlights-heading" class="p-5 lg:p-6 flex flex-col gap-5">
+              <div class="flex flex-col gap-1">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-label font-medium text-[13px] leading-[1.4] text-light-on-background/70">Step 2 · Pick what stood out</span>
+                  <button id="more-options-btn" type="button" class="inline-flex items-center gap-1 min-h-[34px] px-3 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-background/80 hover:text-light-primary hover:border-light-primary/40 font-label font-semibold text-[13px] leading-[1.3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+                    <span>More options ↻</span>
+                  </button>
+                </div>
+                <h2 id="highlights-heading" class="font-title font-bold text-[17px] leading-[1.35] tracking-[-0.015em] text-light-on-surface" data-design-text-token="headline-md">What stood out?</h2>
+              </div>
+
+              <div class="flex flex-col">
+                <div id="positive-highlights-grid" class="grid grid-cols-2 gap-3">
+                  <!-- 4 positive cards populated dynamically -->
+                </div>
+
+                <div class="my-5 flex items-center gap-3" role="separator" aria-label="Something we can improve?">
+                  <div class="h-px flex-1 bg-light-outline-variant"></div>
+                  <span class="font-body font-medium text-[13px] leading-[1.4] text-[#66726C] whitespace-nowrap">Something we can improve?</span>
+                  <div class="h-px flex-1 bg-light-outline-variant"></div>
+                </div>
+
+                <div id="negative-highlights-grid" class="grid grid-cols-2 gap-3">
+                  <!-- 2 negative cards populated dynamically -->
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm pt-gutter-xs">
+                <div id="toggle-note-wrapper" class="flex items-center justify-center">
+                  <button id="toggle-note-btn" type="button" aria-expanded="false" aria-controls="note-container" class="inline-flex items-center gap-gutter-xs min-h-[44px] px-gutter-sm py-gutter-xs text-[#66726C] hover:text-light-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+                    <span id="toggle-note-icon" class="material-symbols-outlined text-[16px] shrink-0" aria-hidden="true">edit_note</span>
+                    <span class="font-body font-medium text-[14px] leading-[1.45] underline underline-offset-4 decoration-light-outline-variant" data-design-text-token="body-md">Add a written comment (optional)</span>
+                  </button>
+                </div>
+
+                <div id="note-container" class="hidden flex-col gap-gutter-xs pt-gutter-xs">
+                  <div class="flex items-center justify-between">
+                    <label id="note-label" for="review-note" class="font-label font-medium text-[13px] leading-[1.4] text-[#66726C]" data-design-text-token="label-sm">Your comment (optional)</label>
+                    <button id="copy-note-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs min-h-[34px] px-gutter-sm py-gutter-xs rounded text-light-primary hover:bg-light-secondary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+                      <span id="copy-icon" class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+                      <span id="copy-label" class="font-label font-semibold text-[13px] leading-[1.3]" data-design-text-token="label-sm">Copy note</span>
+                    </button>
+                  </div>
+                  <textarea id="review-note" rows="2" placeholder="Share any additional details..." class="w-full px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body font-normal text-[15px] leading-[1.5] placeholder:font-normal placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-gold focus:ring-1 focus:ring-gold"></textarea>
+                </div>
+
+                <!-- Optional Manager Follow-Up (shown in Constructive state) -->
+                <div id="manager-followup-section" class="hidden flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+                  <div class="flex flex-col gap-1">
+                    <span class="font-title font-bold text-[15px] leading-[1.4] tracking-[-0.01em] text-light-on-surface">Request a follow-up from the manager</span>
+                    <span class="font-body font-normal text-[13.5px] leading-[1.5] text-[#66726C] max-w-[60ch]">Optional — leave your details if you&#39;d like us to make this right.</span>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                    <input id="followup-name" type="text" placeholder="Your name (optional)" class="w-full min-h-[46px] px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body font-normal text-[15px] leading-[1.5] placeholder:font-normal placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-gold focus:ring-1 focus:ring-gold">
+                    <input id="followup-contact" type="text" placeholder="Phone or email (optional)" class="w-full min-h-[46px] px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body font-normal text-[15px] leading-[1.5] placeholder:font-normal placeholder:text-light-outline focus:bg-light-surface-container-lowest focus:border-gold focus:ring-1 focus:ring-gold">
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section aria-label="Proceed to share feedback" class="p-5 lg:p-6 bg-light-surface-container-low border-t border-light-outline-variant flex flex-col gap-3">
+              <button id="continue-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="btn-shimmer theme-btn-primary w-full inline-flex items-center justify-center gap-gutter-sm min-h-[52px] px-gutter-xl py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm hover:bg-light-primary-container active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-all duration-state-change ease-state-change">
+                <span id="continue-btn-label" class="font-label font-bold text-[15px] leading-[1.2] tracking-[-0.01em]" data-design-text-token="label-lg">Copy &amp; Open Google Review</span>
+                <span id="continue-btn-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </button>
+              <p id="cta-helper-text" class="font-body font-normal text-[13px] leading-[1.5] text-[#5A655F] text-center">Your review is written &amp; copied automatically — just tap Paste on Google.</p>
+              <button id="negative-google-link" type="button" class="hidden w-full items-center justify-center min-h-[44px] text-[#5A655F] hover:text-light-primary font-body font-medium text-[14px] leading-[1.4] underline underline-offset-4 decoration-light-outline-variant">
+                Post on Google instead
+              </button>
+              <div id="flow-micro-strip" class="pt-2 border-t border-light-outline-variant/60 flex items-center justify-center gap-2 text-[12.5px] leading-[1.4] font-label font-medium text-light-on-background/70">
+                <span id="flow-step-1">1. Pick tags</span>
+                <span aria-hidden="true">→</span>
+                <span id="flow-step-2">2. Auto-copied</span>
+                <span aria-hidden="true">→</span>
+                <span id="flow-step-3">3. Paste on Google</span>
+              </div>
+            </section>
+          </div>
+
+          <!-- Step 2 -->
+          <section id="step-2-view" aria-labelledby="share-step-heading" class="hidden flex-col justify-between flex-1">
+            <div class="p-5 lg:p-6 flex flex-col gap-5 border-b border-light-outline-variant">
+              <div class="flex items-center justify-between">
+                <button id="back-to-step-1-btn" type="button" class="inline-flex items-center gap-gutter-xs min-h-[36px] px-gutter-sm py-gutter-xs rounded text-[#66726C] hover:text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+                  <span class="font-label font-semibold text-[14px] leading-[1.3]" data-design-text-token="label-md">Back</span>
+                </button>
+                <span id="summary-badge" class="font-label font-medium text-[12.5px] leading-[1.4] text-light-on-secondary-container px-gutter-md py-gutter-xs rounded-full bg-gold-soft border border-gold" data-design-text-token="label-sm">Ready to share</span>
+              </div>
+
+              <div class="flex flex-col gap-1.5">
+                <h2 id="share-step-heading" class="font-headline font-extrabold text-[26px] lg:text-[30px] leading-[1.18] tracking-[-0.02em] text-light-on-surface" data-design-text-token="headline-md">Where would you like to share?</h2>
+                <p class="font-body font-normal text-[14.5px] leading-[1.55] text-[#66726C] max-w-[60ch]" data-design-text-token="body-md">Both public reviews and private feedback are welcome for any rating.</p>
+              </div>
+
+              <div id="step-2-note-preview" class="hidden flex-col gap-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded p-gutter-md">
+                <div class="flex items-center justify-between">
+                  <span class="font-label font-medium text-[12.5px] leading-[1.4] text-[#66726C]" data-design-text-token="label-sm">Your note</span>
+                  <button id="copy-note-step2-btn" type="button" class="inline-flex items-center gap-gutter-xs min-h-[34px] px-gutter-sm py-gutter-xs rounded text-light-primary hover:bg-light-secondary-container">
+                    <span id="copy-icon-step2" class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+                    <span id="copy-label-step2" class="font-label font-semibold text-[13px] leading-[1.3]" data-design-text-token="label-sm">Copy note</span>
+                  </button>
+                </div>
+                <p id="step-2-note-text" class="font-body font-normal text-[14.5px] leading-[1.55] text-light-on-surface max-w-[60ch]" data-design-text-token="body-md"></p>
+              </div>
+            </div>
+
+            <div class="p-5 lg:p-6 bg-light-surface-container-low flex flex-col gap-5 flex-1">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+                <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-1">
+                    <span class="font-title font-bold text-[17px] leading-[1.35] tracking-[-0.015em] text-light-on-surface" data-design-text-token="title-md">Share publicly on Google</span>
+                    <p class="font-body font-normal text-[14px] leading-[1.5] text-[#66726C] max-w-[60ch]" data-design-text-token="body-md">Copies your note and opens Google Reviews.</p>
+                  </div>
+                  <button id="google-review-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="btn-shimmer w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-lg py-gutter-md rounded bg-light-primary text-light-on-primary shadow-sm hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-all duration-state-change ease-state-change">
+                    <span id="google-btn-label" class="font-label font-bold text-[15px] leading-[1.2] tracking-[-0.01em]" data-design-text-token="label-lg">Open Google Reviews</span>
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">open_in_new</span>
+                  </button>
+                </div>
+
+                <div id="private-option-card" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+                  <div class="flex flex-col gap-1">
+                    <span class="font-title font-bold text-[17px] leading-[1.35] tracking-[-0.015em] text-light-on-surface" data-design-text-token="title-md">Send feedback privately</span>
+                    <p class="font-body font-normal text-[14px] leading-[1.5] text-[#66726C] max-w-[60ch]" data-design-text-token="body-md">Goes directly to the business manager.</p>
+                  </div>
+                  <button id="private-feedback-toggle" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" aria-expanded="false" aria-controls="private-feedback-panel" class="w-full inline-flex items-center justify-center gap-gutter-sm min-h-[48px] px-gutter-lg py-gutter-md rounded bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-all duration-state-change ease-state-change">
+                    <span class="material-symbols-outlined text-[18px] text-light-on-surface-variant" aria-hidden="true">mail</span>
+                    <span class="font-label font-bold text-[15px] leading-[1.2] tracking-[-0.01em]" data-design-text-token="label-lg">Message the business</span>
+                  </button>
+                </div>
+              </div>
+
+              <form id="private-feedback-panel" class="hidden flex-col gap-gutter-md pt-gutter-md border-t border-light-outline-variant">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-end">
+                  <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="sm:col-span-7 flex flex-col gap-gutter-xs">
+                    <span class="font-label font-medium text-[13px] leading-[1.4] text-light-on-surface" data-design-text-token="label-md">Your name or email (optional)</span>
+                    <input id="private-contact" type="text" placeholder="So our manager can reply" class="w-full min-h-[44px] px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body font-normal text-[15px] leading-[1.5] placeholder:font-normal placeholder:text-light-outline focus:border-gold focus:ring-1 focus:ring-gold">
+                  </label>
+                  <div class="sm:col-span-5 flex items-center gap-gutter-sm">
+                    <button id="submit-private-btn" type="submit" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-lg py-gutter-sm rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change ease-state-change">
+                      <span id="submit-private-label" class="font-label font-bold text-[15px] leading-[1.2] tracking-[-0.01em]" data-design-text-token="label-lg">Send note</span>
+                    </button>
+                    <button id="cancel-private-btn" type="button" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-[#66726C] hover:text-light-on-surface hover:bg-light-surface-container-low">
+                      <span class="font-label font-semibold text-[14px] leading-[1.3]" data-design-text-token="label-md">Cancel</span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+
+              <div id="private-error-state" role="alert" class="hidden rounded border border-light-error bg-light-error-container text-light-on-error-container px-gutter-md py-gutter-sm items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">error</span>
+                <span class="font-body font-medium text-[14px] leading-[1.5]" data-design-text-token="body-md">Could not send right now. Please try again.</span>
+              </div>
+
+              <div id="action-status" role="status" aria-live="polite" class="hidden rounded border border-light-outline-variant bg-success-container text-on-success-container px-gutter-md py-gutter-sm flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">check_circle</span>
+                <span id="action-status-text" class="font-body font-medium text-[14px] leading-[1.5]" data-design-text-token="body-md"></span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Step 3: Celebratory Success Screen -->
+          <section id="success-screen-view" aria-labelledby="success-heading" class="hidden flex-col items-center justify-center text-center p-5 lg:p-6 gap-5 flex-1">
+            <div class="w-20 h-20 rounded-full bg-gold-soft border border-gold flex items-center justify-center">
+              <svg class="w-12 h-12" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+                <circle class="check-circle-anim" cx="26" cy="26" r="24" stroke="#123C33" stroke-width="2.5"></circle>
+                <path class="check-mark-anim" d="M15 27l7 7 15-15" stroke="#123C33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <h2 id="success-heading" class="font-headline font-extrabold text-[26px] lg:text-[30px] leading-[1.18] tracking-[-0.02em] text-light-on-surface" data-design-text-token="headline-md">Thank you for your feedback</h2>
+              <p id="success-subcopy" class="font-body font-normal text-[14.5px] leading-[1.55] text-[#66726C] max-w-[60ch] text-pretty" data-design-text-token="body-md">Your message has been delivered directly to the Bistro Meridian team.</p>
+            </div>
+            <button id="done-reset-btn" type="button" class="inline-flex items-center justify-center min-h-[44px] px-gutter-xl py-gutter-sm rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary transition-colors duration-state-change ease-state-change">
+              <span class="font-label font-bold text-[15px] leading-[1.2] tracking-[-0.01em]" data-design-text-token="label-lg">Back to start</span>
+            </button>
+          </section>
+
+        </div>
+      </article>
+
+      <footer aria-label="Product attribution" class="mt-5 flex items-center justify-center gap-1.5 text-light-on-background/70">
+        <span class="font-body font-medium text-[12.5px] leading-[1.4]">Powered by</span>
+        <span class="inline-flex items-center gap-1 font-label font-semibold text-[12.5px] leading-[1.4] text-[#123C33]">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="14" height="14" rx="4" stroke="#123C33" stroke-width="1.35"></rect>
+            <path d="M8 4.2l1.05 2.45 2.45 1.05-2.45 1.05L8 11.2l-1.05-2.45L4.5 7.7l2.45-1.05L8 4.2z" fill="#C8A24E"></path>
+          </svg>
+          <span>Smart Review</span>
+        </span>
+      </footer>
+
+    </main>
+  </div>
+
+  <script data-stitch-original-script="dfdca68fd0ca9290===../../images/restaurant_cover.jpg">
+    (function () {
+      const BUSINESS_PRESETS = {
+        restaurant: {
+          business_name: "Bistro Meridian",
+          business_category: "restaurant",
+          business_logo_url: "",
+          business_cover_image_url: "https://lh3.googleusercontent.com/aida/ALJJyrDDX7S06wGYPPuJo5SFlIjPv12faXBchi2PYwxF6J3Bi6tNegsy-8mkECy-2RIlmoY4fEFfoim1H2zAHOZt82voQAmNdxQaZVhCPGknkA9xbVp-zq02wT-79SvjzbV0aWetc0DXNowz3zsoVzPj7f-F5I3KRIMES95MtcMs_JFtNQdlV4BtEMZUBBfP25_mJQYfCFfKjAXy4zpeskZn7hE-y9m_m5m_U6kkJ07aSaK9eWtIK5AhtuPG0tq5",
+          business_address: "412 Oakridge Ave · Portland",
+          theme: { primary: "#123C33", secondary: "#C8A24E", background: "#FAF6EE", button: "#123C33" },
+          positive_threshold: 4,
+          verified_rating: null,
+          verified_review_count: null,
+          google_review_url: "https://search.google.com/local/writereview?placeid=ChIJBistroMeridianDemo",
+          private_feedback_enabled: true,
+          private_feedback_endpoint: "",
+          experience_highlights: [
+            [
+              { id: "food", label: "Delicious Food", icon: "restaurant" },
+              { id: "staff", label: "Friendly Staff", icon: "person" },
+              { id: "ambience", label: "Great Ambience", icon: "deck" },
+              { id: "service", label: "Quick Service", icon: "bolt" },
+              { id: "clean", label: "Clean Space", icon: "cleaning_services" },
+              { id: "value", label: "Good Value", icon: "payments" }
+            ],
+            [
+              { id: "fresh", label: "Fresh Ingredients", icon: "eco" },
+              { id: "portions", label: "Generous Portions", icon: "lunch_dining" },
+              { id: "drinks", label: "Great Drinks", icon: "local_bar" },
+              { id: "seating", label: "Comfortable Seating", icon: "chair" },
+              { id: "music", label: "Nice Atmosphere", icon: "music_note" },
+              { id: "hospitality", label: "Warm Welcome", icon: "volunteer_activism" }
+            ]
+          ],
+          negative_highlights: [
+            { id: "slow_service", label: "Slow Service", icon: "schedule" },
+            { id: "food_quality", label: "Food Quality", icon: "restaurant" },
+            { id: "staff_behaviour", label: "Staff Behaviour", icon: "person_off" },
+            { id: "cleanliness", label: "Cleanliness", icon: "cleaning_services" },
+            { id: "long_wait", label: "Long Wait", icon: "hourglass_empty" },
+            { id: "pricing", label: "Pricing", icon: "sell" }
+          ]
+        },
+        gym: {
+          business_name: "Ironwood Athletic Club",
+          business_category: "gym",
+          business_logo_url: "",
+          business_cover_image_url: "",
+          business_address: "880 Cedar St · Seattle",
+          theme: { primary: "#1B3B36", secondary: "#C8A24E", background: "#FAF6EE", button: "#1B3B36" },
+          positive_threshold: 4,
+          verified_rating: null,
+          verified_review_count: null,
+          google_review_url: "https://search.google.com/local/writereview?placeid=ChIJIronwoodDemo",
+          private_feedback_enabled: true,
+          private_feedback_endpoint: "",
+          experience_highlights: [
+            [
+              { id: "equipment", label: "Modern Equipment", icon: "fitness_center" },
+              { id: "coaches", label: "Helpful Coaches", icon: "person" },
+              { id: "clean", label: "Clean Locker Rooms", icon: "cleaning_services" },
+              { id: "classes", label: "Great Classes", icon: "groups" },
+              { id: "space", label: "Open Floor Space", icon: "space_dashboard" },
+              { id: "value", label: "Good Value", icon: "payments" }
+            ]
+          ],
+          negative_highlights: [
+            { id: "crowded", label: "Too Crowded", icon: "group" },
+            { id: "maintenance", label: "Equipment Issue", icon: "build" },
+            { id: "cleanliness", label: "Cleanliness", icon: "cleaning_services" },
+            { id: "staff_behaviour", label: "Staff Behaviour", icon: "person_off" },
+            { id: "temperature", label: "Room Temperature", icon: "thermostat" },
+            { id: "pricing", label: "Pricing", icon: "sell" }
+          ]
+        },
+        hotel: {
+          business_name: "The Alder House",
+          business_category: "hotel",
+          business_logo_url: "",
+          business_cover_image_url: "",
+          business_address: "215 Harbor Way · Astoria",
+          theme: { primary: "#123C33", secondary: "#C8A24E", background: "#FAF6EE", button: "#123C33" },
+          positive_threshold: 4,
+          verified_rating: null,
+          verified_review_count: null,
+          google_review_url: "https://search.google.com/local/writereview?placeid=ChIJAlderHouseDemo",
+          private_feedback_enabled: true,
+          private_feedback_endpoint: "",
+          experience_highlights: [
+            [
+              { id: "room", label: "Comfortable Room", icon: "bed" },
+              { id: "concierge", label: "Warm Hospitality", icon: "concierge" },
+              { id: "quiet", label: "Quiet & Restful", icon: "nights_stay" },
+              { id: "checkin", label: "Smooth Check-In", icon: "key" },
+              { id: "clean", label: "Spotless Cleanliness", icon: "cleaning_services" },
+              { id: "location", label: "Great Location", icon: "location_on" }
+            ]
+          ],
+          negative_highlights: [
+            { id: "cleanliness", label: "Room Cleanliness", icon: "cleaning_services" },
+            { id: "noise", label: "Noise Issue", icon: "volume_up" },
+            { id: "checkin_wait", label: "Slow Check-In", icon: "schedule" },
+            { id: "wifi", label: "Wi-Fi Issue", icon: "wifi_off" },
+            { id: "staff_behaviour", label: "Staff Behaviour", icon: "person_off" },
+            { id: "pricing", label: "Pricing", icon: "sell" }
+          ]
+        },
+        salon: {
+          business_name: "Atelier Solis",
+          business_category: "salon",
+          business_logo_url: "",
+          business_cover_image_url: "",
+          business_address: "104 NW 11th Ave · Portland",
+          theme: { primary: "#223A36", secondary: "#C8A24E", background: "#FAF6EE", button: "#223A36" },
+          positive_threshold: 4,
+          verified_rating: null,
+          verified_review_count: null,
+          google_review_url: "https://search.google.com/local/writereview?placeid=ChIJAtelierSolisDemo",
+          private_feedback_enabled: true,
+          private_feedback_endpoint: "",
+          experience_highlights: [
+            [
+              { id: "stylist", label: "Skilled Stylist", icon: "content_cut" },
+              { id: "consultation", label: "Great Consultation", icon: "forum" },
+              { id: "ambience", label: "Relaxing Space", icon: "spa" },
+              { id: "ontime", label: "Right On Time", icon: "schedule" },
+              { id: "products", label: "Quality Products", icon: "auto_awesome" },
+              { id: "value", label: "Good Value", icon: "payments" }
+            ]
+          ],
+          negative_highlights: [
+            { id: "long_wait", label: "Long Wait", icon: "hourglass_empty" },
+            { id: "result", label: "Service Result", icon: "content_cut" },
+            { id: "staff_behaviour", label: "Staff Behaviour", icon: "person_off" },
+            { id: "cleanliness", label: "Cleanliness", icon: "cleaning_services" },
+            { id: "communication", label: "Consultation", icon: "forum" },
+            { id: "pricing", label: "Pricing", icon: "sell" }
+          ]
+        },
+        cafe: {
+          business_name: "Marrow & Bean",
+          business_category: "cafe",
+          business_logo_url: "",
+          business_cover_image_url: "",
+          business_address: "619 Hawthorne Blvd · Portland",
+          theme: { primary: "#123C33", secondary: "#C8A24E", background: "#FAF6EE", button: "#123C33" },
+          positive_threshold: 4,
+          verified_rating: null,
+          verified_review_count: null,
+          google_review_url: "https://search.google.com/local/writereview?placeid=ChIJMarrowBeanDemo",
+          private_feedback_enabled: true,
+          private_feedback_endpoint: "",
+          experience_highlights: [
+            [
+              { id: "coffee", label: "Great Coffee", icon: "local_cafe" },
+              { id: "pastries", label: "Fresh Pastries", icon: "bakery_dining" },
+              { id: "barista", label: "Friendly Baristas", icon: "person" },
+              { id: "wifi", label: "Good Wi-Fi & Seating", icon: "laptop_mac" },
+              { id: "vibe", label: "Cozy Atmosphere", icon: "deck" },
+              { id: "speed", label: "Quick Order", icon: "bolt" }
+            ]
+          ],
+          negative_highlights: [
+            { id: "slow_service", label: "Slow Service", icon: "schedule" },
+            { id: "drink_quality", label: "Drink Quality", icon: "local_cafe" },
+            { id: "seating", label: "Limited Seating", icon: "chair" },
+            { id: "cleanliness", label: "Cleanliness", icon: "cleaning_services" },
+            { id: "staff_behaviour", label: "Staff Behaviour", icon: "person_off" },
+            { id: "pricing", label: "Pricing", icon: "sell" }
+          ]
+        }
+      };
+
+      let BUSINESS_CONFIG = BUSINESS_PRESETS.restaurant;
+      const RATING_LABELS = { 1: "Needs improvement", 2: "Needs improvement", 3: "Could be better", 4: "Great experience", 5: "Loved it!" };
+      let selectedRating = 0;
+      let currentSetIndex = 0;
+      const selectedHighlights = new Set();
+      let userEditedNote = false;
+
+      const coverImg = document.getElementById("business-cover-img");
+      const coverFallback = document.getElementById("cover-fallback");
+      const verifiedRatingBadge = document.getElementById("verified-rating-badge");
+      const verifiedRatingText = document.getElementById("verified-rating-text");
+      const logoImg = document.getElementById("business-logo-img");
+      const logoFallback = document.getElementById("business-logo-fallback");
+
+      function applyBusinessTheme(theme) {
+        if (!theme) return;
+        const root = document.documentElement;
+        if (theme.primary) root.style.setProperty("--theme-primary", theme.primary);
+        if (theme.secondary) root.style.setProperty("--theme-secondary", theme.secondary);
+        if (theme.background) root.style.setProperty("--theme-background", theme.background);
+        root.style.setProperty("--theme-button", theme.button || theme.primary || "#123C33");
+      }
+
+      function applyBusinessConfig(config) {
+        BUSINESS_CONFIG = config;
+        applyBusinessTheme(config.theme);
+
+        document.getElementById("business-name").textContent = config.business_name;
+        document.getElementById("business-address").textContent = config.business_address;
+        document.title = `Share Your Experience — ${config.business_name}`;
+
+        if (config.business_cover_image_url) {
+          coverImg.src = config.business_cover_image_url;
+          coverImg.alt = `${config.business_name} interior`;
+          coverImg.classList.remove("hidden");
+          coverFallback.classList.add("hidden");
+          coverFallback.classList.remove("flex");
+          coverImg.onerror = () => {
+            coverImg.classList.add("hidden");
+            coverFallback.classList.remove("hidden");
+            coverFallback.classList.add("flex");
+          };
+        } else {
+          coverImg.classList.add("hidden");
+          coverFallback.classList.remove("hidden");
+          coverFallback.classList.add("flex");
+        }
+
+        if (config.verified_rating && config.verified_review_count) {
+          verifiedRatingText.textContent = `${config.verified_rating} ★ · ${config.verified_review_count} reviews`;
+          verifiedRatingBadge.classList.remove("hidden");
+          verifiedRatingBadge.classList.add("inline-flex");
+        } else {
+          verifiedRatingBadge.classList.add("hidden");
+          verifiedRatingBadge.classList.remove("inline-flex");
+        }
+
+        if (config.business_logo_url) {
+          logoImg.src = config.business_logo_url;
+          logoImg.alt = `${config.business_name} logo`;
+          logoImg.classList.remove("hidden");
+          logoFallback.classList.add("hidden");
+          logoImg.onerror = () => {
+            logoImg.classList.add("hidden");
+            logoFallback.classList.remove("hidden");
+          };
+        } else {
+          logoImg.classList.add("hidden");
+          logoFallback.classList.remove("hidden");
+        }
+      }
+
+      async function loadBusinessConfig() {
+        let presetKey = "restaurant";
+        let configUrl = "";
+        try {
+          const params = new URLSearchParams(window.location.search);
+          document.documentElement.dataset.entrySource = params.get("source") || params.get("src") || "direct";
+          presetKey = params.get("business") || "restaurant";
+          configUrl = params.get("configUrl") || "";
+        } catch (e) {}
+
+        if (window.__BUSINESS_CONFIG__) {
+          applyBusinessConfig(window.__BUSINESS_CONFIG__);
+          return;
+        }
+        if (configUrl) {
+          try {
+            const res = await fetch(configUrl);
+            if (res.ok) {
+              const remoteConfig = await res.json();
+              applyBusinessConfig(remoteConfig);
+              return;
+            }
+          } catch (e) {}
+        }
+        applyBusinessConfig(BUSINESS_PRESETS[presetKey] || BUSINESS_PRESETS.restaurant);
+      }
+
+      const step1View = document.getElementById("step-1-view");
+      const step2View = document.getElementById("step-2-view");
+      const successScreenView = document.getElementById("success-screen-view");
+      const continueBtn = document.getElementById("continue-btn");
+      const continueBtnLabel = document.getElementById("continue-btn-label");
+      const continueBtnIcon = document.getElementById("continue-btn-icon");
+      const ctaHelperText = document.getElementById("cta-helper-text");
+      const flowStep1 = document.getElementById("flow-step-1");
+      const flowStep2 = document.getElementById("flow-step-2");
+      const flowStep3 = document.getElementById("flow-step-3");
+      const negativeGoogleLink = document.getElementById("negative-google-link");
+      const moreOptionsBtn = document.getElementById("more-options-btn");
+      const backToStep1Btn = document.getElementById("back-to-step-1-btn");
+      const doneResetBtn = document.getElementById("done-reset-btn");
+      const summaryBadge = document.getElementById("summary-badge");
+      const step2NotePreview = document.getElementById("step-2-note-preview");
+      const step2NoteText = document.getElementById("step-2-note-text");
+      const copyNoteStep2Btn = document.getElementById("copy-note-step2-btn");
+      const copyIconStep2 = document.getElementById("copy-icon-step2");
+      const copyLabelStep2 = document.getElementById("copy-label-step2");
+      const starButtons = Array.from(document.querySelectorAll(".star-btn"));
+      const ratingLabelEl = document.getElementById("rating-label");
+      const ratingHeadingEl = document.getElementById("rating-heading");
+      const ratingSubcopyEl = document.getElementById("rating-subcopy");
+      const highlightsHeadingEl = document.getElementById("highlights-heading");
+      const positiveHighlightsGrid = document.getElementById("positive-highlights-grid");
+      const negativeHighlightsGrid = document.getElementById("negative-highlights-grid");
+      const toggleNoteWrapper = document.getElementById("toggle-note-wrapper");
+      const toggleNoteBtn = document.getElementById("toggle-note-btn");
+      const toggleNoteIcon = document.getElementById("toggle-note-icon");
+      const noteContainer = document.getElementById("note-container");
+      const noteLabelEl = document.getElementById("note-label");
+      const reviewNoteEl = document.getElementById("review-note");
+      const managerFollowupSection = document.getElementById("manager-followup-section");
+      const followupNameEl = document.getElementById("followup-name");
+      const followupContactEl = document.getElementById("followup-contact");
+      const successHeadingEl = document.getElementById("success-heading");
+      const successSubcopyEl = document.getElementById("success-subcopy");
+      const copyBtn = document.getElementById("copy-note-btn");
+      const copyIcon = document.getElementById("copy-icon");
+      const copyLabel = document.getElementById("copy-label");
+      const googleBtn = document.getElementById("google-review-btn");
+      const googleBtnLabel = document.getElementById("google-btn-label");
+      const privateToggleBtn = document.getElementById("private-feedback-toggle");
+      const privatePanel = document.getElementById("private-feedback-panel");
+      const submitPrivateBtn = document.getElementById("submit-private-btn");
+      const submitPrivateLabel = document.getElementById("submit-private-label");
+      const cancelPrivateBtn = document.getElementById("cancel-private-btn");
+      const privateError = document.getElementById("private-error-state");
+      const actionStatus = document.getElementById("action-status");
+      const actionStatusText = document.getElementById("action-status-text");
+
+      const POSITIVE_CARD_SETS = [
+        [
+          { id: "food", label: "Delicious food", icon: "restaurant" },
+          { id: "staff", label: "Friendly staff", icon: "person" },
+          { id: "ambience", label: "Great ambience", icon: "deck" },
+          { id: "value", label: "Good value", icon: "payments" }
+        ],
+        [
+          { id: "fresh", label: "Fresh ingredients", icon: "eco" },
+          { id: "service", label: "Quick service", icon: "bolt" },
+          { id: "clean", label: "Spotless space", icon: "cleaning_services" },
+          { id: "welcome", label: "Warm welcome", icon: "volunteer_activism" }
+        ]
+      ];
+      let positiveSetIndex = 0;
+      const NEGATIVE_CARDS = [
+        { id: "long_wait", label: "Long wait", icon: "schedule" },
+        { id: "cleanliness", label: "Cleanliness issue", icon: "cleaning_services" }
+      ];
+      const selectedPositive = new Set();
+      const selectedNegative = new Set();
+
+      function isConstructiveMode(ratingOverride) {
+        if (selectedNegative.size > 0) return true;
+        if (selectedPositive.size > 0) return false;
+        const threshold = Number(BUSINESS_CONFIG.positive_threshold) || 4;
+        const r = ratingOverride !== undefined ? ratingOverride : selectedRating;
+        return r > 0 && r < threshold;
+      }
+
+      function applySentimentState() {
+        const constructive = isConstructiveMode();
+        const threshold = Number(BUSINESS_CONFIG.positive_threshold) || 4;
+        if (constructive) {
+          ratingHeadingEl.textContent = "We're sorry it wasn't great.";
+          ratingSubcopyEl.textContent = "Tell us what happened so our team can make it right.";
+          toggleNoteWrapper.classList.add("hidden");
+          noteContainer.classList.remove("hidden");
+          noteContainer.classList.add("flex");
+          noteLabelEl.textContent = "Tell us more (helps our team fix this)";
+          reviewNoteEl.rows = 3;
+          reviewNoteEl.placeholder = "Tell us what went wrong so our team can fix it.";
+          managerFollowupSection.classList.remove("hidden");
+          managerFollowupSection.classList.add("flex");
+          continueBtn.classList.remove("theme-btn-primary");
+          continueBtn.classList.add("btn-constructive");
+          continueBtnLabel.textContent = "Send Privately to Owner";
+          continueBtnIcon.textContent = "arrow_forward";
+          ctaHelperText.textContent = "Sent directly to the manager on WhatsApp — kept private.";
+          flowStep1.textContent = "1. Pick issue";
+          flowStep2.textContent = "2. Add details";
+          flowStep3.textContent = "3. Sent privately";
+          negativeGoogleLink.classList.remove("hidden");
+          negativeGoogleLink.classList.add("inline-flex");
+        } else {
+          ratingHeadingEl.textContent = selectedRating >= threshold ? "Glad you enjoyed your visit!" : "How was your visit?";
+          ratingSubcopyEl.textContent = "Select a rating and share what made your visit memorable.";
+          toggleNoteWrapper.classList.remove("hidden");
+          if (!userEditedNote && toggleNoteBtn.getAttribute("aria-expanded") !== "true") {
+            noteContainer.classList.add("hidden");
+            noteContainer.classList.remove("flex");
+          }
+          noteLabelEl.textContent = "Your comment (optional)";
+          reviewNoteEl.rows = 2;
+          reviewNoteEl.placeholder = "Share any additional details...";
+          managerFollowupSection.classList.add("hidden");
+          managerFollowupSection.classList.remove("flex");
+          continueBtn.classList.remove("btn-constructive");
+          continueBtn.classList.add("theme-btn-primary");
+          continueBtnLabel.textContent = "Copy & Open Google Review";
+          continueBtnIcon.textContent = "arrow_forward";
+          ctaHelperText.textContent = "Your review is written & copied automatically — just tap Paste on Google.";
+          flowStep1.textContent = "1. Pick tags";
+          flowStep2.textContent = "2. Auto-copied";
+          flowStep3.textContent = "3. Paste on Google";
+          negativeGoogleLink.classList.add("hidden");
+          negativeGoogleLink.classList.remove("inline-flex");
+        }
+      }
+
+      function renderStars(previewRating) {
+        const active = previewRating || selectedRating;
+        const threshold = Number(BUSINESS_CONFIG.positive_threshold) || 4;
+        starButtons.forEach((btn) => {
+          const val = Number(btn.dataset.star);
+          const isFilled = val <= active;
+          btn.classList.toggle("text-star", isFilled);
+          btn.classList.toggle("star-glow", isFilled);
+          btn.classList.toggle("text-star-empty", !isFilled);
+          btn.classList.toggle("bg-star-container", isFilled && val === selectedRating);
+          btn.setAttribute("aria-checked", val === selectedRating ? "true" : "false");
+        });
+        ratingLabelEl.classList.remove(
+          "border-gold", "bg-gold-soft", "text-light-on-secondary-container",
+          "border-[#B85D43]/40", "bg-[#F8ECE8]", "text-[#5C2314]",
+          "border-light-outline-variant", "bg-light-surface-container-lowest", "text-light-on-surface-variant"
+        );
+        if (active) {
+          ratingLabelEl.textContent = `${active}.0 · ${RATING_LABELS[active]}`;
+          if (active < threshold) {
+            ratingLabelEl.classList.add("border-[#B85D43]/40", "bg-[#F8ECE8]", "text-[#5C2314]");
+          } else {
+            ratingLabelEl.classList.add("border-gold", "bg-gold-soft", "text-light-on-secondary-container");
+          }
+        } else {
+          ratingLabelEl.textContent = "Tap a star";
+          ratingLabelEl.classList.add("border-light-outline-variant", "bg-light-surface-container-lowest", "text-light-on-surface-variant");
+        }
+      }
+
+      starButtons.forEach((btn) => {
+        const val = Number(btn.dataset.star);
+        btn.addEventListener("mouseenter", () => renderStars(val));
+        btn.addEventListener("mouseleave", () => renderStars(0));
+        btn.addEventListener("click", () => {
+          selectedRating = val;
+          renderStars(0);
+          applySentimentState();
+          if (!userEditedNote) syncDraftNote();
+        });
+      });
+
+      function buildOptionCard(item, type, isSelected) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.setAttribute("data-component-id", isSelected ? "chip-filter-selected" : "chip-filter");
+        btn.setAttribute("data-component-type", "chip");
+        btn.setAttribute("data-component-variant", "filter");
+        btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+
+        const baseClass = type === "positive" ? "option-card-positive" : "option-card-negative";
+        btn.className = `${baseClass}${isSelected ? " is-selected" : ""} flex flex-col items-start justify-between gap-3 min-h-[96px] p-4 rounded-lg text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary`;
+
+        const topRow = document.createElement("div");
+        topRow.className = "w-full flex items-center justify-between gap-2";
+
+        const icon = document.createElement("span");
+        icon.className = `card-icon-thin material-symbols-outlined text-[24px] ${type === "positive" ? "text-[#0F4C3A]" : "text-[#8E523F]"}`;
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = item.icon;
+        topRow.appendChild(icon);
+
+        if (isSelected) {
+          const badgeGroup = document.createElement("span");
+          badgeGroup.className = "inline-flex items-center gap-1";
+          if (type === "positive") {
+            const sparkle = document.createElement("span");
+            sparkle.className = "sparkle-badge-anim material-symbols-outlined text-[15px] text-[#C9A24B]";
+            sparkle.setAttribute("aria-hidden", "true");
+            sparkle.textContent = "auto_awesome";
+            badgeGroup.appendChild(sparkle);
+
+            const check = document.createElement("span");
+            check.className = "material-symbols-outlined text-[19px] text-[#0F4C3A]";
+            check.setAttribute("aria-hidden", "true");
+            check.textContent = "check_circle";
+            badgeGroup.appendChild(check);
+          } else {
+            const bubble = document.createElement("span");
+            bubble.className = "material-symbols-outlined text-[18px] text-[#8E523F]";
+            bubble.setAttribute("aria-hidden", "true");
+            bubble.textContent = "chat_bubble";
+            badgeGroup.appendChild(bubble);
+          }
+          topRow.appendChild(badgeGroup);
+        }
+
+        btn.appendChild(topRow);
+
+        const labelEl = document.createElement("span");
+        labelEl.className = "font-label font-semibold text-[15px] leading-[1.35] tracking-[-0.005em] text-left text-[#1B1D1A]";
+        labelEl.setAttribute("data-design-text-token", "label-lg");
+        labelEl.textContent = item.label;
+        btn.appendChild(labelEl);
+
+        btn.addEventListener("click", () => {
+          if (type === "positive") {
+            selectedNegative.clear();
+            if (selectedPositive.has(item.label)) {
+              selectedPositive.delete(item.label);
+            } else if (selectedPositive.size < 3) {
+              selectedPositive.add(item.label);
+            }
+          } else {
+            selectedPositive.clear();
+            if (selectedNegative.has(item.label)) {
+              selectedNegative.delete(item.label);
+            } else if (selectedNegative.size < 2) {
+              selectedNegative.add(item.label);
+            }
+          }
+          renderHighlights();
+          applySentimentState();
+          if (!userEditedNote) syncDraftNote();
+        });
+
+        return btn;
+      }
+
+      function renderHighlights() {
+        positiveHighlightsGrid.innerHTML = "";
+        POSITIVE_CARD_SETS[positiveSetIndex].forEach((item) => {
+          positiveHighlightsGrid.appendChild(buildOptionCard(item, "positive", selectedPositive.has(item.label)));
+        });
+
+        negativeHighlightsGrid.innerHTML = "";
+        NEGATIVE_CARDS.forEach((item) => {
+          negativeHighlightsGrid.appendChild(buildOptionCard(item, "negative", selectedNegative.has(item.label)));
+        });
+      }
+
+      if (moreOptionsBtn) {
+        moreOptionsBtn.addEventListener("click", () => {
+          positiveSetIndex = (positiveSetIndex + 1) % POSITIVE_CARD_SETS.length;
+          renderHighlights();
+        });
+      }
+
+      function syncDraftNote() {
+        const active = selectedNegative.size > 0 ? Array.from(selectedNegative) : Array.from(selectedPositive);
+        reviewNoteEl.value = active.length ? active.join(". ") + "." : "";
+      }
+
+      reviewNoteEl.addEventListener("input", () => { userEditedNote = reviewNoteEl.value.trim().length > 0; });
+
+      toggleNoteBtn.addEventListener("click", () => {
+        const isHidden = noteContainer.classList.contains("hidden");
+        noteContainer.classList.toggle("hidden", !isHidden);
+        noteContainer.classList.toggle("flex", isHidden);
+        toggleNoteBtn.setAttribute("aria-expanded", String(isHidden));
+        toggleNoteIcon.textContent = isHidden ? "expand_less" : "edit_note";
+        if (isHidden) reviewNoteEl.focus();
+      });
+
+      function openStep2() {
+        const noteText = reviewNoteEl.value.trim();
+        summaryBadge.textContent = selectedRating ? `${selectedRating}.0 ★ · ${RATING_LABELS[selectedRating]}` : "Ready to share";
+        if (noteText) {
+          step2NoteText.textContent = noteText;
+          step2NotePreview.classList.remove("hidden");
+          step2NotePreview.classList.add("flex");
+        } else {
+          step2NotePreview.classList.add("hidden");
+          step2NotePreview.classList.remove("flex");
+        }
+        step1View.classList.add("hidden");
+        step2View.classList.remove("hidden");
+        step2View.classList.add("flex");
+        actionStatus.classList.add("hidden");
+      }
+
+      continueBtn.addEventListener("click", async () => {
+        if (isConstructiveMode()) {
+          successHeadingEl.textContent = "Thank you for telling us";
+          successSubcopyEl.textContent = `Your private feedback has been sent directly to the ${BUSINESS_CONFIG.business_name} manager.`;
+          step1View.classList.add("hidden");
+          successScreenView.classList.remove("hidden");
+          successScreenView.classList.add("flex");
+        } else {
+          const noteText = reviewNoteEl.value.trim();
+          if (noteText) await copyText(noteText);
+          openStep2();
+        }
+      });
+
+      negativeGoogleLink.addEventListener("click", openStep2);
+
+      backToStep1Btn.addEventListener("click", () => {
+        step2View.classList.add("hidden");
+        step2View.classList.remove("flex");
+        step1View.classList.remove("hidden");
+      });
+
+      doneResetBtn.addEventListener("click", () => {
+        selectedRating = 0;
+        selectedPositive.clear();
+        selectedNegative.clear();
+        userEditedNote = false;
+        reviewNoteEl.value = "";
+        followupNameEl.value = "";
+        followupContactEl.value = "";
+        toggleNoteBtn.setAttribute("aria-expanded", "false");
+        toggleNoteIcon.textContent = "edit_note";
+        successHeadingEl.textContent = "Thank you for your feedback";
+        successSubcopyEl.textContent = `Your message has been delivered directly to the ${BUSINESS_CONFIG.business_name} team.`;
+        renderStars(0);
+        applySentimentState();
+        renderHighlights();
+        successScreenView.classList.add("hidden");
+        successScreenView.classList.remove("flex");
+        step1View.classList.remove("hidden");
+      });
+
+      async function copyText(text) {
+        if (!text) return false;
+        try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; } } catch (e) {}
+        try { reviewNoteEl.select(); document.execCommand("copy"); return true; } catch (e) { return false; }
+      }
+
+      copyBtn.addEventListener("click", async () => {
+        const text = reviewNoteEl.value.trim();
+        if (!text) return;
+        await copyText(text);
+        copyIcon.textContent = "check"; copyLabel.textContent = "Copied";
+        setTimeout(() => { copyIcon.textContent = "content_copy"; copyLabel.textContent = "Copy note"; }, 2000);
+      });
+
+      copyNoteStep2Btn.addEventListener("click", async () => {
+        const text = reviewNoteEl.value.trim();
+        if (!text) return;
+        await copyText(text);
+        copyIconStep2.textContent = "check"; copyLabelStep2.textContent = "Copied";
+        setTimeout(() => { copyIconStep2.textContent = "content_copy"; copyLabelStep2.textContent = "Copy note"; }, 2000);
+      });
+
+      function showStatus(msg) {
+        actionStatusText.textContent = msg;
+        actionStatus.classList.remove("hidden");
+      }
+
+      googleBtn.addEventListener("click", async () => {
+        const text = reviewNoteEl.value.trim();
+        googleBtn.disabled = true;
+        googleBtnLabel.textContent = "Opening Google Reviews...";
+        if (text) { await copyText(text); showStatus("Note copied to clipboard. Opening Google Reviews..."); }
+        else { showStatus("Opening Google Reviews..."); }
+        setTimeout(() => {
+          window.open(BUSINESS_CONFIG.google_review_url, "_blank", "noopener,noreferrer");
+          googleBtn.disabled = false;
+          googleBtnLabel.textContent = "Open Google Reviews";
+        }, 500);
+      });
+
+      privateToggleBtn.addEventListener("click", () => {
+        const isHidden = privatePanel.classList.contains("hidden");
+        privatePanel.classList.toggle("hidden", !isHidden);
+        privatePanel.classList.toggle("flex", isHidden);
+        privateToggleBtn.setAttribute("aria-expanded", String(isHidden));
+        privateError.classList.add("hidden");
+      });
+
+      cancelPrivateBtn.addEventListener("click", () => {
+        privatePanel.classList.add("hidden");
+        privatePanel.classList.remove("flex");
+        privateToggleBtn.setAttribute("aria-expanded", "false");
+      });
+
+      privatePanel.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        privateError.classList.add("hidden");
+        submitPrivateBtn.disabled = true;
+        submitPrivateLabel.textContent = "Sending...";
+        setTimeout(() => {
+          submitPrivateBtn.disabled = false;
+          submitPrivateLabel.textContent = "Send note";
+          privatePanel.classList.add("hidden");
+          privatePanel.classList.remove("flex");
+          step2View.classList.add("hidden");
+          step2View.classList.remove("flex");
+          successScreenView.classList.remove("hidden");
+          successScreenView.classList.add("flex");
+        }, 350);
+      });
+
+      loadBusinessConfig().then(() => {
+        const params = new URLSearchParams(window.location.search);
+        const paramRating = Number(params.get("rating"));
+        if (paramRating >= 1 && paramRating <= 5) {
+          selectedRating = paramRating;
+        } else if (params.get("state") === "negative") {
+          selectedRating = 2;
+        }
+        renderStars(0);
+        applySentimentState();
+        renderHighlights();
+      });
+    })();
+  </script>
+
+
+</body></html>
