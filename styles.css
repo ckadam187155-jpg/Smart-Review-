@@ -1496,3 +1496,88 @@ select.form-input {
     animation: none;
   }
 }
+
+/* ── Mobile Responsive Fix ── */
+@media (max-width: 768px) {
+
+  html,
+  body {
+    overflow-x: hidden;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .customer-main {
+    padding: 12px !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .review-card {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+  }
+
+  .review-card__left,
+  .review-card__right {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 16px !important;
+    box-sizing: border-box !important;
+  }
+
+  .cover-wrapper {
+    height: 150px !important;
+    margin: -16px -16px 14px -16px !important;
+    width: calc(100% + 32px) !important;
+  }
+
+  .highlights-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .option-card {
+    width: 100% !important;
+    min-height: 54px !important;
+    padding: 10px 8px !important;
+    font-size: 13px !important;
+    box-sizing: border-box !important;
+  }
+
+  .star-group {
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+
+  .star-btn {
+    padding: 6px !important;
+  }
+
+  .btn-primary {
+    width: 100% !important;
+    padding: 14px 16px !important;
+    font-size: 15px !important;
+  }
+
+  /* Admin panel on mobile */
+  .admin-main {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 12px !important;
+  }
+
+  .admin-left,
+  .admin-right,
+  .form-grid-2,
+  .color-grid {
+    width: 100% !important;
+    grid-template-columns: 1fr !important;
+  }
+}

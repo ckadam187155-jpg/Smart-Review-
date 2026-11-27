@@ -519,9 +519,10 @@
   }
 
   async function handleCTA() {
-    const hasAnyInput = selectedRating > 0 || selectedPositiveTags.size > 0 || selectedNegativeTags.size > 0;
+    const comment = ($('#review-note').value || '').trim();
+    const hasAnyInput = selectedRating > 0 || selectedPositiveTags.size > 0 || selectedNegativeTags.size > 0 || comment.length > 0;
     if (!hasAnyInput) {
-      $('#rating-label').textContent = 'Please select a rating or tag!';
+      $('#rating-label').textContent = 'Pick a tag or write a review!';
       $('#rating-label').style.color = '#BA1A1A';
       setTimeout(() => {
         $('#rating-label').style.color = '';
