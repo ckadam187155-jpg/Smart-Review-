@@ -8,6 +8,10 @@
 (function () {
   'use strict';
 
+  // ── Admin Access Password (change this to update your #myadmin PIN/password) ──
+  const ADMIN_PASS = '2026';
+  const ADMIN_SESSION_KEY = 'smart_review_admin_unlocked';
+
   // ── Default Demo Config ──
   const DEFAULT_CONFIG = {
     cat: 'restaurant',
@@ -249,6 +253,50 @@
 
   let adminInitialized = false;
   let customerInitialized = false;
+  let adminLoginBound = false;
+
+  function isAdminUnlocked() {
+    try {
+      return sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function showUnlockedAdmin() {
+    const gate = $('#admin-login-gate');
+    const panel = $('#admin-panel-content');
+    if (gate) gate.classList.add('hidden');
+    if (panel) panel.classList.remove('hidden');
+    if (!adminInitialized) {
+      initAdmin();
+      adminInitialized = true;
+    }
+    document.title = 'Business Theme & Settings — Admin';
+  }
+
+  function bindAdminLogin() {
+    if (adminLoginBound) return;
+    adminLoginBound = true;
+    const form = $('#admin-login-form');
+    const input = $('#admin-password-input');
+    const errEl = $('#admin-login-error');
+    if (!form || !input) return;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (input.value === ADMIN_PASS) {
+        try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (err) { /* ignore */ }
+        if (errEl) errEl.classList.add('hidden');
+        input.value = '';
+        showUnlockedAdmin();
+      } else {
+        if (errEl) errEl.classList.remove('hidden');
+        input.focus();
+        input.select();
+      }
+    });
+  }
 
   function route() {
     const view = getView();
@@ -257,11 +305,19 @@
     if (view === 'admin') {
       customerView.classList.add('hidden');
       adminView.classList.remove('hidden');
-      if (!adminInitialized) {
-        initAdmin();
-        adminInitialized = true;
+      if (isAdminUnlocked()) {
+        showUnlockedAdmin();
+      } else {
+        const gate = $('#admin-login-gate');
+        const panel = $('#admin-panel-content');
+        if (gate) gate.classList.remove('hidden');
+        if (panel) panel.classList.add('hidden');
+        bindAdminLogin();
+        document.title = 'Admin Access — Smart Review';
+        setTimeout(() => {
+          if ($('#admin-password-input')) $('#admin-password-input').focus();
+        }, 50);
       }
-      document.title = 'Business Theme & Settings — Admin';
     } else {
       adminView.classList.add('hidden');
       customerView.classList.remove('hidden');
@@ -432,14 +488,24 @@
     renderStars();
     renderHighlights();
     updateCTA();
-    showStep('step-1');
+    showStep('idle');
 
     $$('.star-btn').forEach(btn => {
       btn.onclick = () => {
-        selectedRating = parseInt(btn.dataset.star, 10);
+        const nextRating = parseInt(btn.dataset.star, 10);
+        // Clear previous selections when switching rating so positive & negative never mix
+        selectedPositiveTags.clear();
+        selectedNegativeTags.clear();
+        selectedRating = nextRating;
         renderStars();
         renderHighlights();
         updateCTA();
+        showStep('step-1');
+        if (selectedRating >= (customerConfig.th || 4)) {
+          triggerCelebration(selectedRating);
+        } else {
+          dismissCelebration();
+        }
       };
     });
 
@@ -467,12 +533,76 @@
       renderStars();
       renderHighlights();
       updateCTA();
-      showStep('step-1');
+      showStep('idle');
       const nc = $('#note-container');
       nc.classList.add('hidden');
       nc.style.display = 'none';
       $('#review-note').value = '';
     };
+  }
+
+  let celebrationTimer = null;
+
+  function dismissCelebration() {
+    clearTimeout(celebrationTimer);
+    const overlay = $('#celebration-overlay');
+    if (!overlay || overlay.classList.contains('hidden')) return;
+    overlay.classList.remove('is-visible');
+    setTimeout(() => {
+      overlay.classList.add('hidden');
+      const burst = $('#celebration-burst');
+      if (burst) burst.innerHTML = '';
+    }, 220);
+  }
+
+  function triggerCelebration(rating) {
+    if (rating !== 4 && rating !== 5) return;
+    const overlay = $('#celebration-overlay');
+    const titleEl = $('#celebration-title');
+    const subEl = $('#celebration-subtitle');
+    const burst = $('#celebration-burst');
+    if (!overlay || !titleEl || !subEl) return;
+
+    clearTimeout(celebrationTimer);
+
+    if (rating === 5) {
+      titleEl.textContent = 'You made our day!';
+      subEl.textContent = 'Thank you so much. Tap what you loved most below.';
+    } else {
+      titleEl.textContent = 'So glad you enjoyed it!';
+      subEl.textContent = 'Tap what stood out to share on Google.';
+    }
+
+    // Pure CSS GPU-accelerated warm gold/cream/teal confetti burst
+    if (burst) {
+      const colors = ['#C8A24E', '#E5C573', '#123C33', '#F7EED7', '#D4AF37'];
+      const pieces = [];
+      for (let i = 0; i < 18; i++) {
+        const angle = (Math.PI * 2 * i) / 18 + (Math.random() * 0.25 - 0.125);
+        const dist = 95 + Math.random() * 110;
+        const tx = Math.round(Math.cos(angle) * dist) + 'px';
+        const ty = Math.round(Math.sin(angle) * dist) + 'px';
+        const rot = Math.round(Math.random() * 360 - 180) + 'deg';
+        const color = colors[i % colors.length];
+        pieces.push(`<span class="confetti-piece" style="--tx:${tx};--ty:${ty};--rot:${rot};background:${color};"></span>`);
+      }
+      burst.innerHTML = pieces.join('');
+    }
+
+    overlay.classList.remove('hidden');
+    // Force reflow so transition plays smoothly
+    void overlay.offsetWidth;
+    overlay.classList.add('is-visible');
+    overlay.onclick = dismissCelebration;
+
+    celebrationTimer = setTimeout(() => {
+      dismissCelebration();
+      $$('.option-card-positive').forEach(card => {
+        card.classList.remove('is-staggered');
+        void card.offsetWidth;
+        card.classList.add('is-staggered');
+      });
+    }, 1350);
   }
 
   function renderStars() {
@@ -491,8 +621,16 @@
 
   function renderHighlights() {
     const cfg = customerConfig;
+    const posWrap = $('#positive-group-wrap');
+    const negWrap = $('#negative-group-wrap');
     const posGrid = $('#positive-highlights-grid');
     const negGrid = $('#negative-highlights-grid');
+    const threshold = cfg.th || 4;
+    const isPositive = selectedRating >= threshold;
+    const isNegative = selectedRating > 0 && selectedRating < threshold;
+
+    if (posWrap) posWrap.classList.toggle('hidden', !isPositive);
+    if (negWrap) negWrap.classList.toggle('hidden', !isNegative);
 
     const allPos = cfg.pt || [];
     const pageSize = 4;
@@ -520,20 +658,45 @@
     posGrid.querySelectorAll('.option-card-positive').forEach(btn => {
       btn.onclick = () => {
         const tag = btn.dataset.tag;
-        if (selectedPositiveTags.has(tag)) selectedPositiveTags.delete(tag);
-        else selectedPositiveTags.add(tag);
-        btn.classList.toggle('is-selected', selectedPositiveTags.has(tag));
+        selectedNegativeTags.clear();
+        selectedPositiveTags.add(tag);
+        btn.classList.add('is-selected');
         updateCTA();
+
+        const reviewText = buildReviewText();
+        const googleUrl = getGoogleReviewUrl(customerConfig);
+        copyToClipboard(reviewText).then((copied) => {
+          if (copied) showToast('Review copied! Opening Google...');
+        });
+
+        const win = window.open(googleUrl, '_blank', 'noopener,noreferrer');
+        if (!win) {
+          window.location.href = googleUrl;
+          return;
+        }
+        showStep('success');
+        $('#success-subcopy').textContent = `Your review has been copied. Paste it on Google to help future visitors of ${customerConfig.n}.`;
       };
     });
 
     negGrid.querySelectorAll('.option-card-negative').forEach(btn => {
       btn.onclick = () => {
         const tag = btn.dataset.tag;
-        if (selectedNegativeTags.has(tag)) selectedNegativeTags.delete(tag);
-        else selectedNegativeTags.add(tag);
-        btn.classList.toggle('is-selected', selectedNegativeTags.has(tag));
+        selectedPositiveTags.clear();
+        selectedNegativeTags.add(tag);
+        btn.classList.add('is-selected');
         updateCTA();
+
+        const wa = normalizeWhatsApp(customerConfig.w);
+        if (!wa) {
+          showToast('Owner WhatsApp number is not configured.', true);
+          showStep('success');
+          $('#success-subcopy').textContent = `Your feedback has been noted. Thank you for helping ${customerConfig.n} improve.`;
+          return;
+        }
+        const message = buildFeedbackMessage();
+        const waUrl = `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
+        window.location.href = waUrl;
       };
     });
   }
@@ -655,7 +818,12 @@
     const step1 = $('#step-1-view');
     const success = $('#success-screen-view');
 
-    if (step === 'step-1') {
+    if (step === 'idle') {
+      step1.classList.add('hidden');
+      step1.style.display = 'none';
+      success.classList.add('hidden');
+      success.style.display = 'none';
+    } else if (step === 'step-1') {
       step1.classList.remove('hidden');
       step1.style.display = 'flex';
       success.classList.add('hidden');
@@ -1005,7 +1173,7 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         try {
-          const dataUrl = await compressImageFile(file, 200, 1400);
+          const dataUrl = await compressImageFile(file, 400, 0);
           adminState.l = dataUrl;
           $('#admin-logo-url').value = '';
           if ($('#logo-upload-status')) {
@@ -1026,7 +1194,7 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         try {
-          const dataUrl = await compressImageFile(file, 640, 2200);
+          const dataUrl = await compressImageFile(file, 1200, 0);
           adminState.ci = dataUrl;
           $('#admin-cover-url').value = '';
           if ($('#cover-upload-status')) {

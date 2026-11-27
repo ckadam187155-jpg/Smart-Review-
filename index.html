@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
     rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=6">
   <!-- QR Code library loaded synchronously in head with fallback CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
@@ -56,9 +56,8 @@
 
           <section class="rating-section">
             <div class="section-header">
-              <h1 class="section-headline">How was your visit?</h1>
-              <p id="rating-subcopy" class="section-subcopy">Select a rating and share what made your visit memorable.
-              </p>
+              <h1 class="section-headline">How was your experience?</h1>
+              <p id="rating-subcopy" class="section-subcopy">Tap an option below — takes 5 seconds.</p>
             </div>
             <div class="star-container">
               <div class="star-meta-row">
@@ -114,26 +113,30 @@
         <!-- ─── Right / Bottom: Tags + Comment + CTA ─── -->
         <div class="review-card__right">
 
-          <!-- Step 1: Highlights + Comment + Action -->
-          <div id="step-1-view" class="step-view">
+          <!-- Step 1: Highlights + Comment + Action (hidden until a star is tapped) -->
+          <div id="step-1-view" class="step-view hidden">
             <section class="highlights-section">
-              <div class="highlights-header">
-                <div class="highlights-meta-row">
-                  <span class="step-label">Step 2 · Pick what stood out</span>
-                  <button id="more-options-btn" type="button" class="more-options-btn">More options ↻</button>
+              <div id="positive-group-wrap" class="sentiment-group hidden">
+                <div class="highlights-header">
+                  <div class="highlights-meta-row">
+                    <span class="step-label">Step 2 · Pick what stood out</span>
+                    <button id="more-options-btn" type="button" class="more-options-btn">More options ↻</button>
+                  </div>
+                  <div class="group-intent-label group-intent-positive">
+                    <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                    <span>Loved it? Tap to share on Google</span>
+                  </div>
                 </div>
-                <h2 class="highlights-title">What stood out?</h2>
+                <div id="positive-highlights-grid" class="highlights-grid"></div>
               </div>
 
-              <div id="positive-highlights-grid" class="highlights-grid"></div>
-
-              <div class="divider-row" role="separator">
-                <div class="divider-line"></div>
-                <span class="divider-text">Something we can improve?</span>
-                <div class="divider-line"></div>
+              <div id="negative-group-wrap" class="sentiment-group hidden">
+                <div class="negative-prompt-box">
+                  <span class="material-symbols-outlined negative-prompt-icon" aria-hidden="true">chat</span>
+                  <p class="negative-prompt-text">We're sorry to hear that. Tell the manager privately so we can fix it.</p>
+                </div>
+                <div id="negative-highlights-grid" class="highlights-grid"></div>
               </div>
-
-              <div id="negative-highlights-grid" class="highlights-grid"></div>
 
               <!-- Optional Comment -->
               <div class="comment-area">
@@ -210,6 +213,29 @@
        ═══════════════════════════════════════════════════════════════════ -->
   <div id="admin-view" class="view-container admin-page hidden">
 
+    <!-- Admin Password Gate -->
+    <div id="admin-login-gate" class="admin-login-gate">
+      <div class="admin-login-card">
+        <div class="admin-login-icon">
+          <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+        </div>
+        <h1 class="admin-login-title">Admin Access</h1>
+        <p class="admin-login-subtitle">Enter your password to manage business settings, QR links, and previews.</p>
+        <form id="admin-login-form" class="admin-login-form">
+          <input id="admin-password-input" type="password" placeholder="Enter admin password"
+            autocomplete="current-password" class="form-input admin-login-input">
+          <p id="admin-login-error" class="admin-login-error hidden">Incorrect password</p>
+          <button type="submit" class="btn-primary admin-login-btn">
+            <span class="material-symbols-outlined" aria-hidden="true">lock_open</span>
+            Unlock Admin
+          </button>
+        </form>
+        <a href="#" onclick="location.hash='';return false;" class="btn-outline admin-login-back">← Back to Review
+          Page</a>
+      </div>
+    </div>
+
+    <div id="admin-panel-content" class="hidden">
     <header class="admin-header">
       <div class="admin-header-inner">
         <div class="admin-header-left">
@@ -279,22 +305,22 @@
 
         <!-- 3. Logo & Cover Photo -->
         <section class="admin-card">
-          <h2 class="admin-card-title">3. Logo & Cover Photo</h2>
-          <p class="admin-card-desc">Upload directly from your device (auto-compressed) or paste a direct image URL.</p>
+          <h2 class="admin-card-title">3. Logo &amp; Cover Photo</h2>
+          <p class="admin-card-desc">Paste a direct <code>https://</code> image URL for the live link &amp; QR, or upload a local photo for instant preview (initials badge shows if left blank).</p>
           <div class="form-grid-2">
             <div class="form-label">
-              <span class="form-label-text">Logo Photo (Direct Upload)</span>
-              <input id="admin-logo-file" type="file" accept="image/*" class="form-input">
+              <span class="form-label-text">Logo Image URL (https://...)</span>
+              <input id="admin-logo-url" type="url" value="" placeholder="https://example.com/logo.png"
+                class="form-input">
+              <input id="admin-logo-file" type="file" accept="image/*" class="form-input" style="margin-top:6px;">
               <span id="logo-upload-status" class="tags-hint"></span>
-              <input id="admin-logo-url" type="url" value="" placeholder="Or paste Logo URL (https://...)"
-                class="form-input" style="margin-top:6px;">
             </div>
             <div class="form-label">
-              <span class="form-label-text">Cover Photo (Direct Upload)</span>
-              <input id="admin-cover-file" type="file" accept="image/*" class="form-input">
+              <span class="form-label-text">Cover Photo URL (https://...)</span>
+              <input id="admin-cover-url" type="url" value="" placeholder="https://example.com/cover.jpg"
+                class="form-input">
+              <input id="admin-cover-file" type="file" accept="image/*" class="form-input" style="margin-top:6px;">
               <span id="cover-upload-status" class="tags-hint"></span>
-              <input id="admin-cover-url" type="url" value="" placeholder="Or paste Cover URL (https://...)"
-                class="form-input" style="margin-top:6px;">
             </div>
           </div>
         </section>
@@ -461,12 +487,27 @@
       </span>
       <span class="footer-powered">·Customer Experience System</span>
     </footer>
+    </div>
+  </div>
+
+  <!-- Celebration Pop-Up Overlay (4 & 5 Stars) -->
+  <div id="celebration-overlay" class="celebration-overlay hidden" role="status" aria-live="polite">
+    <div id="celebration-burst" class="celebration-burst" aria-hidden="true"></div>
+    <div class="celebration-card">
+      <div class="celebration-stars" aria-hidden="true">
+        <span class="material-symbols-outlined celebration-star-sm">star</span>
+        <span class="material-symbols-outlined celebration-star-lg">star</span>
+        <span class="material-symbols-outlined celebration-star-sm">star</span>
+      </div>
+      <h3 id="celebration-title" class="celebration-title">Thank you! You made our day!</h3>
+      <p id="celebration-subtitle" class="celebration-subtitle">Pick what you loved most — takes 5 seconds.</p>
+    </div>
   </div>
 
   <!-- Toast Notification -->
   <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=3"></script>
+  <script src="app.js?v=6"></script>
 </body>
 
 </html>
