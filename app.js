@@ -9,8 +9,8 @@
   'use strict';
 
   // ── Admin Access Password (change this to update your #myadmin PIN/password) ──
-  const ADMIN_PASS = "[APNA_NAYA_PASSWORD]";
-  const ADMIN_SESSION_KEY = 'smart_review_admin_unlocked';
+  const ADMIN_PASS = "2026";
+  const ADMIN_SESSION_KEY = 'sr_admin_unlocked';
 
   // ── ImgBB API Key (get a free key at https://api.imgbb.com/ to auto-host uploaded photos) ──
   const IMGBB_API_KEY = "42775f8ccb2d52cf750218245eb2e595";
@@ -269,8 +269,14 @@
   function showUnlockedAdmin() {
     const gate = $('#admin-login-gate');
     const panel = $('#admin-panel-content');
-    if (gate) gate.classList.add('hidden');
-    if (panel) panel.classList.remove('hidden');
+    if (gate) {
+      gate.classList.add('hidden');
+      gate.style.display = 'none';
+    }
+    if (panel) {
+      panel.classList.remove('hidden');
+      panel.style.display = '';
+    }
     if (!adminInitialized) {
       initAdmin();
       adminInitialized = true;
@@ -286,9 +292,9 @@
     const errEl = $('#admin-login-error');
     if (!form || !input) return;
 
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (input.value === ADMIN_PASS) {
+    const attemptUnlock = (e) => {
+      if (e) e.preventDefault();
+      if (input.value.trim() === ADMIN_PASS) {
         try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (err) { /* ignore */ }
         if (errEl) errEl.classList.add('hidden');
         input.value = '';
@@ -298,6 +304,11 @@
         input.focus();
         input.select();
       }
+    };
+
+    form.addEventListener('submit', attemptUnlock);
+    input.addEventListener('input', () => {
+      if (errEl) errEl.classList.add('hidden');
     });
   }
 
