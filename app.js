@@ -291,31 +291,40 @@
   function loadConfig() {
     const params = new URLSearchParams(location.search);
 
-    // 1. Short query parameter format (?n=...&a=...&m=...&w=...&k=h)
-    if (params.has('n') || params.has('k') || params.has('m') || params.has('w')) {
-      const catKey = CODE_TO_CATEGORY[params.get('k')] || 'restaurant';
+    // 1. Short query parameter format (?cat=restaurant&n=...&a=...&g=...&w=...)
+    if (params.has('n') || params.has('cat') || params.has('k') || params.has('g') || params.has('m') || params.has('w')) {
+      const rawCat = params.get('cat') || CODE_TO_CATEGORY[params.get('k')] || 'restaurant';
+      const catKey = PRESETS[rawCat] ? rawCat : 'restaurant';
       const basePreset = PRESETS[catKey] || DEFAULT_CONFIG;
       const cfg = JSON.parse(JSON.stringify(basePreset));
 
-      cfg.cat = params.get('k') ? catKey : ((params.has('p') || params.has('ng')) ? 'custom' : catKey);
+      cfg.cat = rawCat === 'custom' || params.has('pt') || params.has('nt') || params.has('p') || params.has('ng')
+        ? (rawCat === 'custom' ? 'custom' : catKey)
+        : catKey;
       if (params.has('n')) cfg.n = params.get('n');
       cfg.a = params.get('a') || '';
-      cfg.g = params.get('m') || '';
+      cfg.g = params.get('g') || params.get('m') || '';
       cfg.w = params.get('w') || '';
-      cfg.ci = params.get('i') || '';
-      cfg.l = params.get('l') || '';
+
+      const coverParam = params.get('ci') || params.get('i') || '';
+      cfg.ci = /^https?:\/\//i.test(coverParam) ? coverParam : '';
+      const logoParam = params.get('l') || '';
+      cfg.l = /^https?:\/\//i.test(logoParam) ? logoParam : '';
+
       if (params.has('th')) cfg.th = parseInt(params.get('th'), 10) || 4;
       if (params.has('tp')) cfg.t.p = params.get('tp');
       if (params.has('ts')) cfg.t.s = params.get('ts');
       if (params.has('tb')) cfg.t.b = params.get('tb');
       if (params.has('tbt')) cfg.t.bt = params.get('tbt');
 
-      if (params.has('p')) {
-        const customPos = params.get('p').split('|').filter(Boolean);
+      const posRaw = params.get('pt') || params.get('p');
+      if (posRaw) {
+        const customPos = posRaw.split('|').filter(Boolean);
         if (customPos.length > 0) cfg.pt = customPos.map(l => ({ l, i: 'star' }));
       }
-      if (params.has('ng')) {
-        const customNeg = params.get('ng').split('|').filter(Boolean);
+      const negRaw = params.get('nt') || params.get('ng');
+      if (negRaw) {
+        const customNeg = negRaw.split('|').filter(Boolean);
         if (customNeg.length > 0) cfg.nt = customNeg.map(l => ({ l, i: 'report' }));
       }
       return cfg;
@@ -789,7 +798,7 @@
 
   function initAdmin() {
     const params = new URLSearchParams(location.search);
-    const hasParams = params.has('n') || params.has('k') || params.has('m') || params.has('w') || params.has('c');
+    const hasParams = params.has('n') || params.has('cat') || params.has('k') || params.has('g') || params.has('m') || params.has('w') || params.has('c');
     adminState = hasParams ? loadConfig() : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     document.title = 'Business Theme & Settings — Admin';
 
@@ -1219,6 +1228,9 @@
     const base = location.href.split('#')[0].split('?')[0];
     const params = new URLSearchParams();
 
+    const cat = cfg.cat || 'restaurant';
+    params.set('cat', cat);
+
     const name = (cfg.n || '').trim();
     const addr = (cfg.a || '').trim();
     const maps = (cfg.g || '').trim();
@@ -1226,35 +1238,28 @@
 
     if (name) params.set('n', name);
     if (addr) params.set('a', addr);
-    if (maps) params.set('m', maps);
+    if (maps) params.set('g', maps);
     if (waDigits) params.set('w', waDigits);
 
-    const cat = cfg.cat || 'restaurant';
-    const catCode = CATEGORY_CODES[cat];
-    if (catCode) {
-      params.set('k', catCode);
-    }
-
-    // Only include custom tags when modified or Custom category is selected
-    if (cat === 'custom' || !catCode || !tagsMatchPreset(cfg, cat)) {
-      const posList = (cfg.pt || []).map(t => t.l.trim()).filter(Boolean);
-      const negList = (cfg.nt || []).map(t => t.l.trim()).filter(Boolean);
-      if (posList.length > 0) params.set('p', posList.join('|'));
-      if (negList.length > 0) params.set('ng', negList.join('|'));
-    }
-
-    // Never put Base64 uploaded image data into the URL; only include external http(s) URLs
-    const cover = (cfg.ci || '').trim();
-    if (cover && /^https?:\/\//i.test(cover) && looksLikeImageUrl(cover)) {
-      params.set('i', cover);
-    }
+    // Never put Base64 data:image/... into the URL; only include short external https:// URLs
     const logo = (cfg.l || '').trim();
-    if (logo && /^https?:\/\//i.test(logo) && looksLikeImageUrl(logo)) {
+    if (logo && /^https?:\/\//i.test(logo) && !logo.startsWith('data:') && looksLikeImageUrl(logo)) {
       params.set('l', logo);
     }
+    const cover = (cfg.ci || '').trim();
+    if (cover && /^https?:\/\//i.test(cover) && !cover.startsWith('data:') && looksLikeImageUrl(cover)) {
+      params.set('ci', cover);
+    }
 
-    // Only include threshold or theme colors if customized from preset defaults
+    // Do NOT put default preset tags or default theme colors unless manually modified
     const refPreset = PRESETS[cat] || DEFAULT_CONFIG;
+    if (cat === 'custom' || !PRESETS[cat] || !tagsMatchPreset(cfg, cat)) {
+      const posList = (cfg.pt || []).map(t => t.l.trim()).filter(Boolean);
+      const negList = (cfg.nt || []).map(t => t.l.trim()).filter(Boolean);
+      if (posList.length > 0) params.set('pt', posList.join('|'));
+      if (negList.length > 0) params.set('nt', negList.join('|'));
+    }
+
     if (cfg.th && cfg.th !== 4) params.set('th', String(cfg.th));
     if (cfg.t) {
       if (cfg.t.p && cfg.t.p !== refPreset.t.p) params.set('tp', cfg.t.p);
