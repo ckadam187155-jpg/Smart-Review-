@@ -9,8 +9,11 @@
   'use strict';
 
   // ── Admin Access Password (change this to update your #myadmin PIN/password) ──
-  const ADMIN_PASS = '2026';
+  const ADMIN_PASS = "[APNA_NAYA_PASSWORD]";
   const ADMIN_SESSION_KEY = 'smart_review_admin_unlocked';
+
+  // ── ImgBB API Key (get a free key at https://api.imgbb.com/ to auto-host uploaded photos) ──
+  const IMGBB_API_KEY = "42775f8ccb2d52cf750218245eb2e595";
 
   // ── Default Demo Config ──
   const DEFAULT_CONFIG = {
@@ -191,7 +194,7 @@
         img.onload = () => {
           let width = img.width > maxWidth ? maxWidth : img.width;
           let height = Math.round(img.height * (width / img.width));
-          let quality = 0.85;
+          let quality = 0.88;
           let dataUrl = '';
 
           const canvas = document.createElement('canvas');
@@ -1166,45 +1169,77 @@
       }
     });
 
-    // Direct Logo Photo Upload
+    let activeUploads = 0;
+
+    async function uploadPhotoToImgBB(file, maxWidth, statusEl, urlInputEl, stateKey) {
+      const genBtn = $('#generate-link-btn');
+      activeUploads++;
+      if (genBtn) genBtn.disabled = true;
+      if (statusEl) {
+        statusEl.classList.add('upload-status-loading');
+        statusEl.innerHTML = '<span class="upload-spinner" aria-hidden="true"></span> Uploading photo...';
+      }
+
+      try {
+        const dataUrl = await compressImageFile(file, maxWidth, 0);
+        // Update live preview immediately while/before uploading
+        adminState[stateKey] = dataUrl;
+        updateAdminPreview();
+
+        if (!IMGBB_API_KEY || IMGBB_API_KEY === 'YOUR_IMGBB_API_KEY_HERE') {
+          if (statusEl) statusEl.textContent = 'Preview only — add your ImgBB API key in app.js to host for QR';
+          showToast('Add your ImgBB API key in app.js', true);
+          return;
+        }
+
+        const rawBase64 = dataUrl.replace(/^data:image\/[a-zA-Z0-9+.-]+;base64,/, '');
+        const formData = new FormData();
+        formData.append('image', rawBase64);
+
+        const resp = await fetch(`https://api.imgbb.com/1/upload?key=${encodeURIComponent(IMGBB_API_KEY)}`, {
+          method: 'POST',
+          body: formData
+        });
+        if (!resp.ok) throw new Error('Upload failed');
+        const result = await resp.json();
+        if (!result || !result.success || !result.data || !result.data.url) {
+          throw new Error('Invalid upload response');
+        }
+
+        const hostedUrl = result.data.url;
+        adminState[stateKey] = hostedUrl;
+        if (urlInputEl) urlInputEl.value = hostedUrl;
+        if (statusEl) statusEl.textContent = '✓ Hosted & ready for QR';
+        updateAdminPreview();
+        showToast('Photo uploaded!');
+      } catch (err) {
+        console.error('ImgBB upload error:', err);
+        if (statusEl) statusEl.textContent = 'Upload failed — try again or paste an image URL';
+        showToast('Upload failed, try again or paste an image URL', true);
+      } finally {
+        if (statusEl) statusEl.classList.remove('upload-status-loading');
+        activeUploads = Math.max(0, activeUploads - 1);
+        if (genBtn && activeUploads === 0) genBtn.disabled = false;
+      }
+    }
+
+    // Direct Logo Photo Upload (auto-hosted via ImgBB)
     const logoFileEl = $('#admin-logo-file');
     if (logoFileEl) {
-      logoFileEl.addEventListener('change', async (e) => {
+      logoFileEl.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        try {
-          const dataUrl = await compressImageFile(file, 400, 0);
-          adminState.l = dataUrl;
-          $('#admin-logo-url').value = '';
-          if ($('#logo-upload-status')) {
-            $('#logo-upload-status').textContent = '✓ Preview only — paste an external image URL to include in shareable link/QR';
-          }
-          showToast('Logo loaded in preview! Use an image URL to include in QR.');
-          updateAdminPreview();
-        } catch (err) {
-          showToast(err.message, true);
-        }
+        uploadPhotoToImgBB(file, 500, $('#logo-upload-status'), $('#admin-logo-url'), 'l');
       });
     }
 
-    // Direct Cover Photo Upload
+    // Direct Cover Photo Upload (auto-hosted via ImgBB)
     const coverFileEl = $('#admin-cover-file');
     if (coverFileEl) {
-      coverFileEl.addEventListener('change', async (e) => {
+      coverFileEl.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        try {
-          const dataUrl = await compressImageFile(file, 1200, 0);
-          adminState.ci = dataUrl;
-          $('#admin-cover-url').value = '';
-          if ($('#cover-upload-status')) {
-            $('#cover-upload-status').textContent = '✓ Preview only — paste an external image URL to include in shareable link/QR';
-          }
-          showToast('Cover loaded in preview! Use an image URL to include in QR.');
-          updateAdminPreview();
-        } catch (err) {
-          showToast(err.message, true);
-        }
+        uploadPhotoToImgBB(file, 1200, $('#cover-upload-status'), $('#admin-cover-url'), 'ci');
       });
     }
 

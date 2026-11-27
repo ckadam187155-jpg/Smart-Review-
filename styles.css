@@ -1598,3 +1598,33 @@ body {
   line-height: 1.45;
   color: var(--on-surface);
 }
+
+/* ImgBB Photo Upload Loading Spinner & Disabled State */
+.upload-status-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--theme-primary);
+  font-weight: 600;
+}
+
+.upload-spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(18, 60, 51, 0.22);
+  border-top-color: #123C33;
+  border-radius: 50%;
+  display: inline-block;
+  animation: uploadSpin 0.7s linear infinite;
+}
+
+@keyframes uploadSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
