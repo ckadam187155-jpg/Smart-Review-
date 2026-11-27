@@ -132,7 +132,9 @@
 
   function decodeConfig(str) {
     try {
-      const json = decodeURIComponent(escape(atob(str)));
+      // Restore '+' if URLSearchParams converted '+' to space, and handle URL-safe base64
+      const normalized = str.trim().replace(/ /g, '+').replace(/-/g, '+').replace(/_/g, '/');
+      const json = decodeURIComponent(escape(atob(normalized)));
       return JSON.parse(json);
     } catch (e) { return null; }
   }
@@ -140,8 +142,36 @@
   function normalizeWhatsApp(num) {
     if (!num) return '';
     let clean = num.replace(/[^0-9]/g, '');
+    clean = clean.replace(/^00+/, '');
+    if (clean.length === 11 && clean.startsWith('0')) {
+      clean = clean.slice(1);
+    }
+    if (clean.length === 14 && clean.startsWith('9191')) {
+      clean = clean.slice(2);
+    }
+    if (clean.length === 13 && clean.startsWith('910')) {
+      clean = '91' + clean.slice(3);
+    }
     if (clean.length === 10) clean = '91' + clean;
     return clean;
+  }
+
+  let toastTimer = null;
+  function showToast(message, isError) {
+    let toast = $('#toast-notification');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.id = 'toast-notification';
+      toast.className = 'toast-notification';
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.toggle('is-error', !!isError);
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('is-visible');
+    }, 2800);
   }
 
   function getGoogleReviewUrl(cfg) {
@@ -153,6 +183,7 @@
   // Allow both direct uploaded data:image/ URLs and valid http image links
   function looksLikeImageUrl(url) {
     if (!url) return false;
+    if (url.startsWith('data:image/')) return true;
     const lower = url.toLowerCase();
     if (lower.startsWith('data:image/')) return true;
     if (lower.includes('maps.app.goo.gl') || lower.includes('goo.gl/maps') || lower.includes('google.com/maps')) return false;
@@ -175,22 +206,24 @@
         img.onload = () => {
           let width = img.width > maxWidth ? maxWidth : img.width;
           let height = Math.round(img.height * (width / img.width));
-          let quality = 0.65;
+          let quality = 0.85;
           let dataUrl = '';
 
           const canvas = document.createElement('canvas');
           const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
 
-          // Step down quality/size until it fits cleanly
-          for (let attempt = 0; attempt < 6; attempt++) {
+          // Step down quality/size gently so photos stay sharp
+          for (let attempt = 0; attempt < 5; attempt++) {
             canvas.width = width;
             canvas.height = height;
             ctx.clearRect(0, 0, width, height);
             ctx.drawImage(img, 0, 0, width, height);
             dataUrl = canvas.toDataURL('image/jpeg', quality);
             if (!maxChars || dataUrl.length <= maxChars) break;
-            quality = Math.max(0.25, quality - 0.1);
-            width = Math.max(80, Math.round(width * 0.8));
+            quality = Math.max(0.6, quality - 0.08);
+            width = Math.max(Math.min(maxWidth, 240), Math.round(width * 0.85));
             height = Math.round(img.height * (width / img.width));
           }
           resolve(dataUrl);
@@ -297,9 +330,17 @@
     const cfg = customerConfig;
     applyTheme(cfg.t);
 
-    $('#business-name').textContent = cfg.n;
-    $('#business-address').textContent = cfg.a;
-    document.title = `Share Your Experience — ${cfg.n}`;
+    $('#business-name').textContent = cfg.n || 'Smart Review';
+    const addressEl = $('#business-address');
+    const addr = (cfg.a || '').trim();
+    if (addr) {
+      addressEl.textContent = addr;
+      addressEl.classList.remove('hidden');
+    } else {
+      addressEl.textContent = '';
+      addressEl.classList.add('hidden');
+    }
+    document.title = `Share Your Experience — ${cfg.n || 'Smart Review'}`;
 
     // Cover image
     const coverImg = $('#business-cover-img');
@@ -422,7 +463,8 @@
     `).join('');
 
     const allNeg = cfg.nt || [];
-    negGrid.innerHTML = allNeg.map(tag => `
+    const visibleNeg = allNeg.slice(0, 2);
+    negGrid.innerHTML = visibleNeg.map(tag => `
       <button type="button" class="option-card option-card-negative${selectedNegativeTags.has(tag.l) ? ' is-selected' : ''}" data-tag="${escapeAttr(tag.l)}">
         <span class="material-symbols-outlined card-icon" aria-hidden="true">${tag.i}</span>
         <span class="card-label">${escapeHtml(tag.l)}</span>
@@ -534,18 +576,26 @@
     if (!shouldRouteToWhatsApp()) {
       const reviewText = buildReviewText();
       const googleUrl = getGoogleReviewUrl(customerConfig);
-      const copied = await copyToClipboard(reviewText);
 
-      if (copied) {
-        $('#continue-btn-label').textContent = '✓ Copied! Opening Google...';
+      copyToClipboard(reviewText).then((copied) => {
+        if (copied) {
+          showToast('Review copied to clipboard!');
+        }
+      });
+
+      $('#continue-btn-label').textContent = '✓ Copied! Opening Google...';
+      const win = window.open(googleUrl, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        window.location.href = googleUrl;
+        return;
       }
 
-      setTimeout(() => {
-        window.location.href = googleUrl;
-      }, copied ? 600 : 100);
+      showStep('success');
+      $('#success-subcopy').textContent = `Your review has been copied. Paste it on Google to help future visitors of ${customerConfig.n}.`;
     } else {
       const wa = normalizeWhatsApp(customerConfig.w);
       if (!wa) {
+        showToast('Owner WhatsApp number is not configured.', true);
         showStep('success');
         $('#success-subcopy').textContent = `Your feedback has been noted. Thank you for helping ${customerConfig.n} improve.`;
         return;
@@ -579,7 +629,10 @@
   let adminState = null;
 
   function initAdmin() {
-    adminState = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    const params = new URLSearchParams(location.search);
+    const encoded = params.get('c');
+    const decoded = encoded ? decodeConfig(encoded) : null;
+    adminState = decoded ? decoded : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     document.title = 'Business Theme & Settings — Admin';
 
     renderPresetButtons();
@@ -744,13 +797,14 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         try {
-          const dataUrl = await compressImageFile(file, 100, 750);
+          const dataUrl = await compressImageFile(file, 200, 1400);
           adminState.l = dataUrl;
           $('#admin-logo-url').value = '';
-          if ($('#logo-upload-status')) $('#logo-upload-status').textContent = '✓ Logo uploaded & compressed';
+          if ($('#logo-upload-status')) $('#logo-upload-status').textContent = '✓ Logo uploaded';
+          showToast('Logo uploaded!');
           updateAdminPreview();
         } catch (err) {
-          alert(err.message);
+          showToast(err.message, true);
         }
       });
     }
@@ -762,13 +816,14 @@
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         try {
-          const dataUrl = await compressImageFile(file, 260, 1400);
+          const dataUrl = await compressImageFile(file, 640, 2200);
           adminState.ci = dataUrl;
           $('#admin-cover-url').value = '';
-          if ($('#cover-upload-status')) $('#cover-upload-status').textContent = '✓ Cover photo uploaded & compressed';
+          if ($('#cover-upload-status')) $('#cover-upload-status').textContent = '✓ Cover photo uploaded';
+          showToast('Cover photo uploaded!');
           updateAdminPreview();
         } catch (err) {
-          alert(err.message);
+          showToast(err.message, true);
         }
       });
     }
@@ -823,6 +878,7 @@
       const copied = await copyToClipboard(url);
       const btn = $('#copy-url-btn');
       if (copied) {
+        showToast('Shareable link copied!');
         btn.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">check</span> Copied!';
         setTimeout(() => {
           btn.innerHTML = '<span class="material-symbols-outlined" aria-hidden="true">content_copy</span> Copy';
@@ -833,10 +889,39 @@
     // Download QR
     $('#download-qr-btn').addEventListener('click', () => {
       const canvas = $('#qr-canvas');
-      const link = document.createElement('a');
-      link.download = `${adminState.n.replace(/[^a-zA-Z0-9]/g, '_')}_QR.png`;
-      link.href = canvas.toDataURL('image/png');
-      link.click();
+      if (!canvas || canvas.width === 0) {
+        showToast('Generate a QR code first.', true);
+        return;
+      }
+      const filename = `${(adminState.n || 'SmartReview').replace(/[^a-zA-Z0-9]/g, '_')}_QR.png`;
+      const triggerDownload = (href, revoke) => {
+        const link = document.createElement('a');
+        link.download = filename;
+        link.href = href;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        if (revoke) setTimeout(() => URL.revokeObjectURL(href), 1500);
+        showToast('QR code downloaded as PNG!');
+      };
+
+      try {
+        if (canvas.toBlob) {
+          canvas.toBlob((blob) => {
+            if (blob) {
+              triggerDownload(URL.createObjectURL(blob), true);
+            } else {
+              triggerDownload(canvas.toDataURL('image/png'), false);
+            }
+          }, 'image/png');
+        } else {
+          triggerDownload(canvas.toDataURL('image/png'), false);
+        }
+      } catch (err) {
+        console.error('QR download error:', err);
+        showToast('Could not download QR code.', true);
+      }
     });
   }
 
@@ -844,7 +929,7 @@
     const encoded = encodeConfig(adminState);
     // Works cleanly on file://, localhost, and GitHub Pages without trailing slash bugs
     const base = location.href.split('#')[0].split('?')[0];
-    const cleanUrl = base + '?c=' + encoded;
+    const cleanUrl = base + '?c=' + encodeURIComponent(encoded);
 
     $('#generated-url').value = cleanUrl;
     $('#generated-output').classList.remove('hidden');
@@ -873,6 +958,9 @@
           ctx.fillText('Link too long for QR.', 128, 115);
           ctx.fillText('Copy URL directly or use', 128, 136);
           ctx.fillText('an image URL for QR.', 128, 155);
+          showToast('Link generated! Use an image URL for a smaller QR.', true);
+        } else {
+          showToast('Client link & QR code generated!');
         }
       });
     } else {

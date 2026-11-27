@@ -215,7 +215,7 @@
               with QR code.</p>
           </div>
         </div>
-        <a href="#" onclick="location.hash='';location.reload();return false;" class="admin-badge-link">← Back to Review
+        <a href="#" onclick="location.hash='';return false;" class="admin-badge-link">← Back to Review
           Page</a>
       </div>
     </header>
@@ -434,6 +434,9 @@
       <span class="footer-powered">·Customer Experience System</span>
     </footer>
   </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
 
   <!-- QR Code library (lightweight, no backend) -->
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
