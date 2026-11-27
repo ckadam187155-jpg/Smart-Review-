@@ -285,13 +285,50 @@
   let selectedNegativeTags = new Set();
   let highlightPage = 0;
 
+  const CATEGORY_CODES = { restaurant: 'h', cafe: 'c', gym: 'g', salon: 's' };
+  const CODE_TO_CATEGORY = { h: 'restaurant', c: 'cafe', g: 'gym', s: 'salon' };
+
   function loadConfig() {
     const params = new URLSearchParams(location.search);
+
+    // 1. Short query parameter format (?n=...&a=...&m=...&w=...&k=h)
+    if (params.has('n') || params.has('k') || params.has('m') || params.has('w')) {
+      const catKey = CODE_TO_CATEGORY[params.get('k')] || 'restaurant';
+      const basePreset = PRESETS[catKey] || DEFAULT_CONFIG;
+      const cfg = JSON.parse(JSON.stringify(basePreset));
+
+      cfg.cat = params.get('k') ? catKey : ((params.has('p') || params.has('ng')) ? 'custom' : catKey);
+      if (params.has('n')) cfg.n = params.get('n');
+      cfg.a = params.get('a') || '';
+      cfg.g = params.get('m') || '';
+      cfg.w = params.get('w') || '';
+      cfg.ci = params.get('i') || '';
+      cfg.l = params.get('l') || '';
+      if (params.has('th')) cfg.th = parseInt(params.get('th'), 10) || 4;
+      if (params.has('tp')) cfg.t.p = params.get('tp');
+      if (params.has('ts')) cfg.t.s = params.get('ts');
+      if (params.has('tb')) cfg.t.b = params.get('tb');
+      if (params.has('tbt')) cfg.t.bt = params.get('tbt');
+
+      if (params.has('p')) {
+        const customPos = params.get('p').split('|').filter(Boolean);
+        if (customPos.length > 0) cfg.pt = customPos.map(l => ({ l, i: 'star' }));
+      }
+      if (params.has('ng')) {
+        const customNeg = params.get('ng').split('|').filter(Boolean);
+        if (customNeg.length > 0) cfg.nt = customNeg.map(l => ({ l, i: 'report' }));
+      }
+      return cfg;
+    }
+
+    // 2. Legacy ?c=<base64> format (backward compatible)
     const encoded = params.get('c');
     if (encoded) {
       const decoded = decodeConfig(encoded);
       if (decoded) return decoded;
     }
+
+    // 3. Default demo
     const demo = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     demo.ci = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80';
     return demo;
@@ -752,9 +789,8 @@
 
   function initAdmin() {
     const params = new URLSearchParams(location.search);
-    const encoded = params.get('c');
-    const decoded = encoded ? decodeConfig(encoded) : null;
-    adminState = decoded ? decoded : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    const hasParams = params.has('n') || params.has('k') || params.has('m') || params.has('w') || params.has('c');
+    adminState = hasParams ? loadConfig() : JSON.parse(JSON.stringify(DEFAULT_CONFIG));
     document.title = 'Business Theme & Settings — Admin';
 
     renderPresetButtons();
@@ -963,8 +999,10 @@
           const dataUrl = await compressImageFile(file, 200, 1400);
           adminState.l = dataUrl;
           $('#admin-logo-url').value = '';
-          if ($('#logo-upload-status')) $('#logo-upload-status').textContent = '✓ Logo uploaded';
-          showToast('Logo uploaded!');
+          if ($('#logo-upload-status')) {
+            $('#logo-upload-status').textContent = '✓ Preview only — paste an external image URL to include in shareable link/QR';
+          }
+          showToast('Logo loaded in preview! Use an image URL to include in QR.');
           updateAdminPreview();
         } catch (err) {
           showToast(err.message, true);
@@ -982,8 +1020,10 @@
           const dataUrl = await compressImageFile(file, 640, 2200);
           adminState.ci = dataUrl;
           $('#admin-cover-url').value = '';
-          if ($('#cover-upload-status')) $('#cover-upload-status').textContent = '✓ Cover photo uploaded';
-          showToast('Cover photo uploaded!');
+          if ($('#cover-upload-status')) {
+            $('#cover-upload-status').textContent = '✓ Preview only — paste an external image URL to include in shareable link/QR';
+          }
+          showToast('Cover loaded in preview! Use an image URL to include in QR.');
           updateAdminPreview();
         } catch (err) {
           showToast(err.message, true);
@@ -1047,10 +1087,23 @@
     // Generate Link & QR
     $('#generate-link-btn').addEventListener('click', generateLink);
 
-    // Live Preview in new tab
+    // Live Preview in new tab (synchronous inside click handler to avoid popup blockers)
     const livePreviewBtn = $('#live-preview-btn');
     if (livePreviewBtn) {
       livePreviewBtn.addEventListener('click', () => {
+        const name = (adminState.n || '').trim();
+        if (!name) {
+          console.warn('Live Preview: Business Name is missing.');
+          showToast('Please enter a Business Name first.', true);
+          if ($('#admin-name')) $('#admin-name').focus();
+          return;
+        }
+        if (!(adminState.g || '').trim()) {
+          console.warn('Live Preview: Google Review / Maps URL is empty; positive flow will use Google Search fallback.');
+        }
+        if (!(adminState.w || '').trim()) {
+          console.warn('Live Preview: WhatsApp number is empty; negative flow will not redirect to WhatsApp.');
+        }
         const previewUrl = buildShareableUrl(adminState);
         window.open(previewUrl, '_blank', 'noopener,noreferrer');
       });
@@ -1152,11 +1205,65 @@
     fallbackImg.src = apiUrl;
   }
 
+  function tagsMatchPreset(cfg, presetKey) {
+    const preset = PRESETS[presetKey];
+    if (!preset) return false;
+    const posA = (cfg.pt || []).map(t => t.l).join('|');
+    const posB = (preset.pt || []).map(t => t.l).join('|');
+    const negA = (cfg.nt || []).map(t => t.l).join('|');
+    const negB = (preset.nt || []).map(t => t.l).join('|');
+    return posA === posB && negA === negB;
+  }
+
   function buildShareableUrl(cfg) {
-    const encoded = encodeConfig(cfg);
-    // Works cleanly on file://, localhost, and GitHub Pages without trailing slash bugs
     const base = location.href.split('#')[0].split('?')[0];
-    return base + '?c=' + encodeURIComponent(encoded);
+    const params = new URLSearchParams();
+
+    const name = (cfg.n || '').trim();
+    const addr = (cfg.a || '').trim();
+    const maps = (cfg.g || '').trim();
+    const waDigits = (cfg.w || '').replace(/[^0-9]/g, '');
+
+    if (name) params.set('n', name);
+    if (addr) params.set('a', addr);
+    if (maps) params.set('m', maps);
+    if (waDigits) params.set('w', waDigits);
+
+    const cat = cfg.cat || 'restaurant';
+    const catCode = CATEGORY_CODES[cat];
+    if (catCode) {
+      params.set('k', catCode);
+    }
+
+    // Only include custom tags when modified or Custom category is selected
+    if (cat === 'custom' || !catCode || !tagsMatchPreset(cfg, cat)) {
+      const posList = (cfg.pt || []).map(t => t.l.trim()).filter(Boolean);
+      const negList = (cfg.nt || []).map(t => t.l.trim()).filter(Boolean);
+      if (posList.length > 0) params.set('p', posList.join('|'));
+      if (negList.length > 0) params.set('ng', negList.join('|'));
+    }
+
+    // Never put Base64 uploaded image data into the URL; only include external http(s) URLs
+    const cover = (cfg.ci || '').trim();
+    if (cover && /^https?:\/\//i.test(cover) && looksLikeImageUrl(cover)) {
+      params.set('i', cover);
+    }
+    const logo = (cfg.l || '').trim();
+    if (logo && /^https?:\/\//i.test(logo) && looksLikeImageUrl(logo)) {
+      params.set('l', logo);
+    }
+
+    // Only include threshold or theme colors if customized from preset defaults
+    const refPreset = PRESETS[cat] || DEFAULT_CONFIG;
+    if (cfg.th && cfg.th !== 4) params.set('th', String(cfg.th));
+    if (cfg.t) {
+      if (cfg.t.p && cfg.t.p !== refPreset.t.p) params.set('tp', cfg.t.p);
+      if (cfg.t.s && cfg.t.s !== refPreset.t.s) params.set('ts', cfg.t.s);
+      if (cfg.t.b && cfg.t.b !== refPreset.t.b) params.set('tb', cfg.t.b);
+      if (cfg.t.bt && cfg.t.bt !== refPreset.t.bt) params.set('tbt', cfg.t.bt);
+    }
+
+    return base + '?' + params.toString();
   }
 
   function generateLink() {
@@ -1201,7 +1308,7 @@
             height: 256,
             colorDark: adminState.t.p || '#123C33',
             colorLight: '#FFFFFF',
-            correctLevel: (QRCode.CorrectLevel && QRCode.CorrectLevel.L) || 1
+            correctLevel: (QRCode.CorrectLevel && QRCode.CorrectLevel.M) || 0
           });
 
           const srcCanvas = tempHost.querySelector('canvas');
