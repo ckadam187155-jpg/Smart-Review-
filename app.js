@@ -10,6 +10,7 @@
 
   // ── Default Demo Config ──
   const DEFAULT_CONFIG = {
+    cat: 'restaurant',
     n: 'Bistro Meridian',
     a: '412 Oakridge Ave · Portland',
     g: '',
@@ -19,103 +20,83 @@
     t: { p: '#123C33', s: '#C8A24E', b: '#FAF6EE', bt: '#123C33' },
     th: 4,
     pt: [
-      { l: 'Delicious Food', i: 'restaurant' },
-      { l: 'Friendly Staff', i: 'person' },
-      { l: 'Great Ambience', i: 'deck' },
-      { l: 'Quick Service', i: 'bolt' },
-      { l: 'Clean Space', i: 'cleaning_services' },
-      { l: 'Good Value', i: 'payments' }
+      { l: 'Food quality & taste', i: 'restaurant' },
+      { l: 'Quick & polite service', i: 'bolt' },
+      { l: 'Clean & welcoming ambience', i: 'deck' },
+      { l: 'Great value for money', i: 'payments' }
     ],
     nt: [
-      { l: 'Slow Service', i: 'schedule' },
-      { l: 'Food Quality', i: 'restaurant' },
-      { l: 'Staff Behaviour', i: 'person_off' },
-      { l: 'Cleanliness', i: 'cleaning_services' },
-      { l: 'Long Wait', i: 'hourglass_empty' },
-      { l: 'Pricing', i: 'sell' }
+      { l: 'Slow service / wait time', i: 'schedule' },
+      { l: 'Food quality or hygiene issue', i: 'report' }
     ]
   };
 
   // ── Preset Library ──
   const PRESETS = {
     restaurant: DEFAULT_CONFIG,
-    gym: {
-      n: 'Ironwood Athletic Club', a: '880 Cedar St · Seattle',
-      g: '', w: '', l: '', ci: '',
-      t: { p: '#1B3B36', s: '#C8A24E', b: '#FAF6EE', bt: '#1B3B36' },
-      th: 4,
-      pt: [
-        { l: 'Modern Equipment', i: 'fitness_center' },
-        { l: 'Helpful Coaches', i: 'person' },
-        { l: 'Clean Locker Rooms', i: 'cleaning_services' },
-        { l: 'Great Classes', i: 'groups' },
-        { l: 'Open Floor Space', i: 'space_dashboard' },
-        { l: 'Good Value', i: 'payments' }
-      ],
-      nt: [
-        { l: 'Too Crowded', i: 'group' },
-        { l: 'Equipment Issue', i: 'build' },
-        { l: 'Cleanliness', i: 'cleaning_services' },
-        { l: 'Staff Behaviour', i: 'person_off' },
-        { l: 'Room Temperature', i: 'thermostat' },
-        { l: 'Pricing', i: 'sell' }
-      ]
-    },
-    hotel: {
-      n: 'The Alder House', a: '215 Harbor Way · Astoria',
-      g: '', w: '', l: '', ci: '',
-      t: { p: '#123C33', s: '#C8A24E', b: '#FAF6EE', bt: '#123C33' },
-      th: 4,
-      pt: [
-        { l: 'Comfortable Room', i: 'bed' },
-        { l: 'Warm Hospitality', i: 'concierge' },
-        { l: 'Quiet & Restful', i: 'nights_stay' },
-        { l: 'Smooth Check-In', i: 'key' }
-      ],
-      nt: [
-        { l: 'Room Condition', i: 'bed' },
-        { l: 'Noise Level', i: 'volume_up' },
-        { l: 'Cleanliness', i: 'cleaning_services' },
-        { l: 'Check-In Delay', i: 'schedule' }
-      ]
-    },
-    salon: {
-      n: 'Atelier Solis', a: '104 NW 11th Ave · Portland',
-      g: '', w: '', l: '', ci: '',
-      t: { p: '#223A36', s: '#C8A24E', b: '#FAF6EE', bt: '#223A36' },
-      th: 4,
-      pt: [
-        { l: 'Skilled Stylist', i: 'content_cut' },
-        { l: 'Great Consultation', i: 'forum' },
-        { l: 'Relaxing Space', i: 'spa' },
-        { l: 'Right On Time', i: 'schedule' }
-      ],
-      nt: [
-        { l: 'Long Wait', i: 'hourglass_empty' },
-        { l: 'Service Result', i: 'content_cut' },
-        { l: 'Communication', i: 'chat_bubble_outline' },
-        { l: 'Pricing', i: 'sell' }
-      ]
-    },
     cafe: {
+      cat: 'cafe',
       n: 'Marrow & Bean', a: '619 Hawthorne Blvd · Portland',
       g: '', w: '', l: '', ci: '',
       t: { p: '#123C33', s: '#C8A24E', b: '#FAF6EE', bt: '#123C33' },
       th: 4,
       pt: [
-        { l: 'Great Coffee', i: 'local_cafe' },
-        { l: 'Fresh Pastries', i: 'bakery_dining' },
-        { l: 'Friendly Baristas', i: 'person' },
-        { l: 'Cozy Atmosphere', i: 'deck' }
+        { l: 'Great coffee & snacks', i: 'local_cafe' },
+        { l: 'Cozy vibe & seating', i: 'deck' },
+        { l: 'Friendly staff', i: 'person' },
+        { l: 'Fresh & tasty menu', i: 'bakery_dining' }
       ],
       nt: [
-        { l: 'Slow Service', i: 'schedule' },
-        { l: 'Drink Quality', i: 'local_cafe' },
-        { l: 'Staff Behaviour', i: 'person_off' },
-        { l: 'Cleanliness', i: 'cleaning_services' }
+        { l: 'Order delay', i: 'schedule' },
+        { l: 'Taste or temperature issue', i: 'local_cafe' }
+      ]
+    },
+    gym: {
+      cat: 'gym',
+      n: 'Ironwood Athletic Club', a: '880 Cedar St · Seattle',
+      g: '', w: '', l: '', ci: '',
+      t: { p: '#1B3B36', s: '#C8A24E', b: '#FAF6EE', bt: '#1B3B36' },
+      th: 4,
+      pt: [
+        { l: 'Well-maintained equipment', i: 'fitness_center' },
+        { l: 'Clean & hygienic floor', i: 'cleaning_services' },
+        { l: 'Supportive trainers', i: 'person' },
+        { l: 'Great workout atmosphere', i: 'groups' }
+      ],
+      nt: [
+        { l: 'Equipment maintenance / crowd', i: 'build' },
+        { l: 'Cleanliness or AC issue', i: 'thermostat' }
+      ]
+    },
+    salon: {
+      cat: 'salon',
+      n: 'Atelier Solis', a: '104 NW 11th Ave · Portland',
+      g: '', w: '', l: '', ci: '',
+      t: { p: '#223A36', s: '#C8A24E', b: '#FAF6EE', bt: '#223A36' },
+      th: 4,
+      pt: [
+        { l: 'Skilled & polite staff', i: 'person' },
+        { l: 'Great haircut / styling results', i: 'content_cut' },
+        { l: 'Clean & relaxing ambience', i: 'spa' },
+        { l: 'Worth the price', i: 'payments' }
+      ],
+      nt: [
+        { l: 'Long waiting time', i: 'hourglass_empty' },
+        { l: "Service didn't match expectations", i: 'content_cut' }
       ]
     }
   };
+
+  function getBusinessInitials(name) {
+    const words = (name || '').trim().split(/\s+/).filter(Boolean);
+    if (words.length >= 2) {
+      return (words[0].charAt(0) + words[1].charAt(0)).toUpperCase();
+    }
+    if (words.length === 1) {
+      return words[0].slice(0, 2).toUpperCase();
+    }
+    return 'SR';
+  }
 
   const RATING_LABELS = { 1: 'Poor', 2: 'Below Average', 3: 'Average', 4: 'Great', 5: 'Excellent' };
 
@@ -342,20 +323,39 @@
     }
     document.title = `Share Your Experience — ${cfg.n || 'Smart Review'}`;
 
-    // Cover image
+    // Cover image with skeleton state & clean initials fallback
+    const coverWrap = $('#cover-wrapper');
     const coverImg = $('#business-cover-img');
     const coverFallback = $('#cover-fallback');
-    if (cfg.ci && looksLikeImageUrl(cfg.ci)) {
-      coverImg.onerror = () => {
-        coverImg.classList.add('hidden');
-        coverFallback.classList.remove('hidden');
-      };
-      coverImg.src = cfg.ci;
-      coverImg.classList.remove('hidden');
-      coverFallback.classList.add('hidden');
-    } else {
+    const coverInitials = $('#cover-initials-badge');
+    const initials = getBusinessInitials(cfg.n);
+    if (coverInitials) coverInitials.textContent = initials;
+
+    const showCoverFallback = () => {
+      if (coverWrap) coverWrap.classList.remove('is-loading');
       coverImg.classList.add('hidden');
+      coverImg.classList.remove('is-loaded');
       coverFallback.classList.remove('hidden');
+    };
+
+    if (cfg.ci && looksLikeImageUrl(cfg.ci)) {
+      if (coverWrap) coverWrap.classList.add('is-loading');
+      coverFallback.classList.add('hidden');
+      coverImg.classList.remove('hidden');
+      coverImg.classList.remove('is-loaded');
+      coverImg.onload = () => {
+        if (coverWrap) coverWrap.classList.remove('is-loading');
+        coverImg.classList.add('is-loaded');
+        coverFallback.classList.add('hidden');
+      };
+      coverImg.onerror = showCoverFallback;
+      coverImg.src = cfg.ci;
+      if (coverImg.complete && coverImg.naturalWidth > 0) {
+        if (coverWrap) coverWrap.classList.remove('is-loading');
+        coverImg.classList.add('is-loaded');
+      }
+    } else {
+      showCoverFallback();
     }
 
     // Logo
@@ -626,7 +626,129 @@
   // ══════════════════════════════════════════════════════════════
   // ADMIN VIEW
   // ══════════════════════════════════════════════════════════════
+  const RECENT_STORAGE_KEY = 'smart_review_recent_businesses_v1';
+  const MAX_RECENT_BUSINESSES = 12;
   let adminState = null;
+
+  function loadRecentBusinesses() {
+    try {
+      const raw = localStorage.getItem(RECENT_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveRecentBusinesses(list) {
+    try {
+      localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(list));
+    } catch (e) {
+      // If storage quota is tight (e.g. embedded data URLs), trim oldest entries and retry
+      try {
+        localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(list.slice(0, 5)));
+      } catch (err) { /* ignore storage unavailable */ }
+    }
+  }
+
+  function addToRecentBusinesses(cfg) {
+    const name = (cfg && cfg.n ? cfg.n : '').trim();
+    if (!name) return;
+    const entry = JSON.parse(JSON.stringify(cfg));
+    entry.n = name;
+    const key = name.toLowerCase();
+    const list = loadRecentBusinesses().filter(item => (item.n || '').trim().toLowerCase() !== key);
+    list.unshift(entry);
+    saveRecentBusinesses(list.slice(0, MAX_RECENT_BUSINESSES));
+  }
+
+  function removeRecentBusiness(index) {
+    const list = loadRecentBusinesses();
+    if (index >= 0 && index < list.length) {
+      list.splice(index, 1);
+      saveRecentBusinesses(list);
+    }
+  }
+
+  function hideRecentDropdown() {
+    const dropdown = $('#recent-businesses-dropdown');
+    if (dropdown) dropdown.classList.add('hidden');
+  }
+
+  function renderRecentDropdown(filterText) {
+    const dropdown = $('#recent-businesses-dropdown');
+    if (!dropdown) return;
+
+    const all = loadRecentBusinesses();
+    if (all.length === 0) {
+      dropdown.classList.add('hidden');
+      return;
+    }
+
+    const query = (filterText || '').trim().toLowerCase();
+    const matches = all
+      .map((item, idx) => ({ item, idx }))
+      .filter(({ item }) => {
+        if (!query) return true;
+        const nameMatch = (item.n || '').toLowerCase().includes(query);
+        const addrMatch = (item.a || '').toLowerCase().includes(query);
+        return nameMatch || addrMatch;
+      });
+
+    if (matches.length === 0) {
+      dropdown.classList.add('hidden');
+      return;
+    }
+
+    dropdown.innerHTML =
+      `<div class="recent-dropdown-header">Recent Businesses</div>` +
+      matches.map(({ item, idx }) => `
+        <div class="recent-item" role="option" data-recent-idx="${idx}">
+          <button type="button" class="recent-item-main" data-recent-idx="${idx}">
+            <span class="recent-item-name">${escapeHtml(item.n || '')}</span>
+            ${item.a ? `<span class="recent-item-meta">${escapeHtml(item.a)}</span>` : ''}
+          </button>
+          <button type="button" class="recent-item-delete" data-delete-idx="${idx}" aria-label="Remove ${escapeAttr(item.n || 'business')}" title="Remove">&times;</button>
+        </div>
+      `).join('');
+
+    dropdown.querySelectorAll('.recent-item-main').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = parseInt(btn.dataset.recentIdx, 10);
+        const saved = loadRecentBusinesses()[idx];
+        if (!saved) return;
+
+        const base = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+        adminState = Object.assign(base, JSON.parse(JSON.stringify(saved)));
+        adminState.t = Object.assign({}, DEFAULT_CONFIG.t, saved.t || {});
+
+        $$('.preset-btn').forEach(b => b.classList.remove('is-active'));
+        populateAdminForm();
+        if (adminState.l && adminState.l.startsWith('data:') && $('#logo-upload-status')) {
+          $('#logo-upload-status').textContent = '✓ Saved logo loaded';
+        }
+        if (adminState.ci && adminState.ci.startsWith('data:') && $('#cover-upload-status')) {
+          $('#cover-upload-status').textContent = '✓ Saved cover photo loaded';
+        }
+        renderAdminTags();
+        updateAdminPreview();
+        hideRecentDropdown();
+        showToast(`Loaded "${adminState.n}"`);
+      });
+    });
+
+    dropdown.querySelectorAll('.recent-item-delete').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const idx = parseInt(btn.dataset.deleteIdx, 10);
+        removeRecentBusiness(idx);
+        renderRecentDropdown(filterText);
+      });
+    });
+
+    dropdown.classList.remove('hidden');
+  }
 
   function initAdmin() {
     const params = new URLSearchParams(location.search);
@@ -643,9 +765,15 @@
   }
 
   function renderPresetButtons() {
+    const labels = {
+      restaurant: 'Hotel / Restaurant',
+      cafe: 'Cafe / Bakery',
+      gym: 'Gym / Fitness',
+      salon: 'Salon / Spa'
+    };
     const container = $('#preset-buttons');
     container.innerHTML = Object.keys(PRESETS).map(key =>
-      `<button type="button" class="preset-btn${key === 'restaurant' ? ' is-active' : ''}" data-preset="${key}">${key.charAt(0).toUpperCase() + key.slice(1)}</button>`
+      `<button type="button" class="preset-btn${key === (adminState.cat || 'restaurant') ? ' is-active' : ''}" data-preset="${key}">${labels[key] || key}</button>`
     ).join('');
 
     container.querySelectorAll('.preset-btn').forEach(btn => {
@@ -660,8 +788,22 @@
     });
   }
 
+  function applyCategoryTags(category) {
+    adminState.cat = category;
+    if (category !== 'custom' && PRESETS[category]) {
+      adminState.pt = JSON.parse(JSON.stringify(PRESETS[category].pt));
+      adminState.nt = JSON.parse(JSON.stringify(PRESETS[category].nt));
+      renderAdminTags();
+      updateAdminPreview();
+    }
+    $$('.preset-btn').forEach(b => {
+      b.classList.toggle('is-active', b.dataset.preset === category);
+    });
+  }
+
   function populateAdminForm() {
     const s = adminState;
+    if ($('#admin-category')) $('#admin-category').value = s.cat || 'restaurant';
     $('#admin-name').value = s.n;
     $('#admin-address').value = s.a;
     $('#admin-google-url').value = s.g;
@@ -704,6 +846,8 @@
     posContainer.querySelectorAll('.tag-chip').forEach(btn => {
       btn.onclick = () => {
         adminState.pt.splice(parseInt(btn.dataset.idx, 10), 1);
+        adminState.cat = 'custom';
+        if ($('#admin-category')) $('#admin-category').value = 'custom';
         renderAdminTags();
         updateAdminPreview();
       };
@@ -711,6 +855,8 @@
     negContainer.querySelectorAll('.tag-chip').forEach(btn => {
       btn.onclick = () => {
         adminState.nt.splice(parseInt(btn.dataset.idx, 10), 1);
+        adminState.cat = 'custom';
+        if ($('#admin-category')) $('#admin-category').value = 'custom';
         renderAdminTags();
         updateAdminPreview();
       };
@@ -786,8 +932,25 @@
         adminState[key] = $(el).value.trim();
         if (key === 'l' && $('#logo-upload-status')) $('#logo-upload-status').textContent = '';
         if (key === 'ci' && $('#cover-upload-status')) $('#cover-upload-status').textContent = '';
+        if (key === 'n') renderRecentDropdown($(el).value);
         updateAdminPreview();
       });
+    });
+
+    // Recent Businesses dropdown triggers
+    const adminNameEl = $('#admin-name');
+    const recentWrap = $('#recent-autocomplete-wrap');
+    if (adminNameEl) {
+      adminNameEl.addEventListener('focus', () => renderRecentDropdown(''));
+      adminNameEl.addEventListener('click', () => renderRecentDropdown(''));
+      adminNameEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') hideRecentDropdown();
+      });
+    }
+    document.addEventListener('click', (e) => {
+      if (recentWrap && !recentWrap.contains(e.target)) {
+        hideRecentDropdown();
+      }
     });
 
     // Direct Logo Photo Upload
@@ -840,6 +1003,14 @@
       });
     });
 
+    // Category dropdown
+    const categoryEl = $('#admin-category');
+    if (categoryEl) {
+      categoryEl.addEventListener('change', () => {
+        applyCategoryTags(categoryEl.value);
+      });
+    }
+
     // Threshold
     $('#admin-threshold').addEventListener('change', () => {
       adminState.th = parseInt($('#admin-threshold').value, 10);
@@ -852,6 +1023,8 @@
       const val = input.value.trim();
       if (!val) return;
       adminState.pt.push({ l: val, i: 'star' });
+      adminState.cat = 'custom';
+      if (categoryEl) categoryEl.value = 'custom';
       input.value = '';
       renderAdminTags();
       updateAdminPreview();
@@ -864,6 +1037,8 @@
       const val = input.value.trim();
       if (!val) return;
       adminState.nt.push({ l: val, i: 'report' });
+      adminState.cat = 'custom';
+      if (categoryEl) categoryEl.value = 'custom';
       input.value = '';
       renderAdminTags();
       updateAdminPreview();
@@ -871,6 +1046,15 @@
 
     // Generate Link & QR
     $('#generate-link-btn').addEventListener('click', generateLink);
+
+    // Live Preview in new tab
+    const livePreviewBtn = $('#live-preview-btn');
+    if (livePreviewBtn) {
+      livePreviewBtn.addEventListener('click', () => {
+        const previewUrl = buildShareableUrl(adminState);
+        window.open(previewUrl, '_blank', 'noopener,noreferrer');
+      });
+    }
 
     // Copy URL
     $('#copy-url-btn').addEventListener('click', async () => {
@@ -887,13 +1071,11 @@
     });
 
     // Download QR
-    $('#download-qr-btn').addEventListener('click', () => {
+    $('#download-qr-btn').addEventListener('click', async () => {
       const canvas = $('#qr-canvas');
-      if (!canvas || canvas.width === 0) {
-        showToast('Generate a QR code first.', true);
-        return;
-      }
+      const fallbackImg = $('#qr-fallback-img');
       const filename = `${(adminState.n || 'SmartReview').replace(/[^a-zA-Z0-9]/g, '_')}_QR.png`;
+
       const triggerDownload = (href, revoke) => {
         const link = document.createElement('a');
         link.download = filename;
@@ -905,6 +1087,26 @@
         if (revoke) setTimeout(() => URL.revokeObjectURL(href), 1500);
         showToast('QR code downloaded as PNG!');
       };
+
+      // Case 1: Rendered via API fallback <img>
+      if (fallbackImg && !fallbackImg.classList.contains('hidden') && fallbackImg.src) {
+        try {
+          const resp = await fetch(fallbackImg.src);
+          if (!resp.ok) throw new Error('Fetch failed');
+          const blob = await resp.blob();
+          triggerDownload(URL.createObjectURL(blob), true);
+        } catch (err) {
+          window.open(fallbackImg.src, '_blank', 'noopener,noreferrer');
+          showToast('Opened QR image in a new tab.');
+        }
+        return;
+      }
+
+      // Case 2: Rendered on <canvas>
+      if (!canvas || canvas.classList.contains('hidden') || canvas.width === 0) {
+        showToast('Generate a QR code first.', true);
+        return;
+      }
 
       try {
         if (canvas.toBlob) {
@@ -925,54 +1127,107 @@
     });
   }
 
-  function generateLink() {
-    const encoded = encodeConfig(adminState);
-    // Works cleanly on file://, localhost, and GitHub Pages without trailing slash bugs
-    const base = location.href.split('#')[0].split('?')[0];
-    const cleanUrl = base + '?c=' + encodeURIComponent(encoded);
-
-    $('#generated-url').value = cleanUrl;
-    $('#generated-output').classList.remove('hidden');
-
-    const canvas = $('#qr-canvas');
-    if (typeof QRCode !== 'undefined') {
-      QRCode.toCanvas(canvas, cleanUrl, {
-        width: 256,
-        margin: 2,
-        errorCorrectionLevel: 'L',
-        color: {
-          dark: adminState.t.p || '#123C33',
-          light: '#FFFFFF'
-        }
-      }, function (error) {
-        if (error) {
-          console.error('QR generation error:', error);
-          canvas.width = 256;
-          canvas.height = 256;
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#F7F2E7';
-          ctx.fillRect(0, 0, 256, 256);
-          ctx.fillStyle = '#BA1A1A';
-          ctx.font = '13px Manrope, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('Link too long for QR.', 128, 115);
-          ctx.fillText('Copy URL directly or use', 128, 136);
-          ctx.fillText('an image URL for QR.', 128, 155);
-          showToast('Link generated! Use an image URL for a smaller QR.', true);
-        } else {
-          showToast('Client link & QR code generated!');
-        }
-      });
-    } else {
+  function renderQrApiFallback(cleanUrl, canvas, fallbackImg) {
+    const apiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(cleanUrl)}`;
+    canvas.classList.add('hidden');
+    fallbackImg.onload = () => {
+      fallbackImg.classList.remove('hidden');
+      showToast('Client link & QR code generated!');
+    };
+    fallbackImg.onerror = () => {
+      fallbackImg.classList.add('hidden');
+      canvas.classList.remove('hidden');
       canvas.width = 256;
       canvas.height = 256;
       const ctx = canvas.getContext('2d');
       ctx.fillStyle = '#F7F2E7';
       ctx.fillRect(0, 0, 256, 256);
-      ctx.fillStyle = '#1B1D1A';
-      ctx.font = '14px Manrope, sans-serif';
+      ctx.fillStyle = '#BA1A1A';
+      ctx.font = '13px Manrope, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('QR library loading...', 128, 128);
+      ctx.fillText('Unable to render QR.', 128, 120);
+      ctx.fillText('Copy the URL above.', 128, 142);
+      showToast('Link generated! QR service unavailable.', true);
+    };
+    fallbackImg.src = apiUrl;
+  }
+
+  function buildShareableUrl(cfg) {
+    const encoded = encodeConfig(cfg);
+    // Works cleanly on file://, localhost, and GitHub Pages without trailing slash bugs
+    const base = location.href.split('#')[0].split('?')[0];
+    return base + '?c=' + encodeURIComponent(encoded);
+  }
+
+  function generateLink() {
+    addToRecentBusinesses(adminState);
+    const cleanUrl = buildShareableUrl(adminState);
+
+    $('#generated-url').value = cleanUrl;
+    $('#generated-output').classList.remove('hidden');
+
+    const canvas = $('#qr-canvas');
+    const fallbackImg = $('#qr-fallback-img');
+
+    if (typeof QRCode !== 'undefined') {
+      // Support both qrcodejs (constructor) and node-qrcode (QRCode.toCanvas)
+      if (typeof QRCode.toCanvas === 'function') {
+        fallbackImg.classList.add('hidden');
+        canvas.classList.remove('hidden');
+        QRCode.toCanvas(canvas, cleanUrl, {
+          width: 256,
+          margin: 2,
+          errorCorrectionLevel: 'L',
+          color: {
+            dark: adminState.t.p || '#123C33',
+            light: '#FFFFFF'
+          }
+        }, function (error) {
+          if (error) {
+            console.error('QR generation error:', error);
+            renderQrApiFallback(cleanUrl, canvas, fallbackImg);
+          } else {
+            showToast('Client link & QR code generated!');
+          }
+        });
+      } else {
+        const tempHost = document.createElement('div');
+        tempHost.style.cssText = 'position:fixed;left:-9999px;top:-9999px;';
+        document.body.appendChild(tempHost);
+        try {
+          new QRCode(tempHost, {
+            text: cleanUrl,
+            width: 256,
+            height: 256,
+            colorDark: adminState.t.p || '#123C33',
+            colorLight: '#FFFFFF',
+            correctLevel: (QRCode.CorrectLevel && QRCode.CorrectLevel.L) || 1
+          });
+
+          const srcCanvas = tempHost.querySelector('canvas');
+          if (srcCanvas) {
+            canvas.width = 256;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, 256, 256);
+            ctx.drawImage(srcCanvas, 0, 0, 256, 256);
+            fallbackImg.classList.add('hidden');
+            canvas.classList.remove('hidden');
+            showToast('Client link & QR code generated!');
+          } else {
+            renderQrApiFallback(cleanUrl, canvas, fallbackImg);
+          }
+        } catch (err) {
+          console.error('QRCode constructor error:', err);
+          renderQrApiFallback(cleanUrl, canvas, fallbackImg);
+        } finally {
+          if (tempHost.parentNode) tempHost.parentNode.removeChild(tempHost);
+        }
+      }
+    } else {
+      // Primary & fallback CDNs failed — use QR image API fallback
+      renderQrApiFallback(cleanUrl, canvas, fallbackImg);
     }
   }
 

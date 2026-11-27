@@ -9,6 +9,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
     rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <!-- QR Code library loaded synchronously in head with fallback CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    if (typeof QRCode === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"><\/script>');
+    }
+  </script>
 </head>
 
 <body>
@@ -23,10 +30,10 @@
 
         <!-- ─── Left / Top: Hero + Identity + Stars ─── -->
         <div class="review-card__left">
-          <div class="cover-wrapper">
+          <div id="cover-wrapper" class="cover-wrapper">
             <img id="business-cover-img" src="" alt="" class="cover-img hidden">
             <div id="cover-fallback" class="cover-fallback">
-              <span class="material-symbols-outlined" aria-hidden="true">storefront</span>
+              <div id="cover-initials-badge" class="cover-initials-badge">BM</div>
             </div>
             <div class="cover-gradient" aria-hidden="true"></div>
           </div>
@@ -227,8 +234,18 @@
         <section class="admin-card">
           <div class="admin-card-header">
             <h2 class="admin-card-title">1. Business Category Preset</h2>
-            <p class="admin-card-desc">Switch templates to preview how the frontend adapts across industries.</p>
+            <p class="admin-card-desc">Choose a category to auto-fill realistic positive &amp; issue tags, or customize your own.</p>
           </div>
+          <label class="form-label">
+            <span class="form-label-text">Business Category</span>
+            <select id="admin-category" class="form-input">
+              <option value="restaurant">Hotel / Restaurant</option>
+              <option value="cafe">Cafe / Bakery</option>
+              <option value="gym">Gym / Fitness</option>
+              <option value="salon">Salon / Spa</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
           <div id="preset-buttons" class="preset-buttons"></div>
         </section>
 
@@ -236,10 +253,14 @@
         <section class="admin-card">
           <h2 class="admin-card-title">2. Business Details</h2>
           <div class="form-grid-2">
-            <label class="form-label">
-              <span class="form-label-text">Business Name</span>
-              <input id="admin-name" type="text" value="Bistro Meridian" class="form-input">
-            </label>
+            <div class="form-label">
+              <label for="admin-name" class="form-label-text">Business Name</label>
+              <div id="recent-autocomplete-wrap" class="recent-autocomplete-wrap">
+                <input id="admin-name" type="text" value="Bistro Meridian" class="form-input" autocomplete="off">
+                <div id="recent-businesses-dropdown" class="recent-dropdown hidden" role="listbox"
+                  aria-label="Recent businesses"></div>
+              </div>
+            </div>
             <label class="form-label">
               <span class="form-label-text">Address / Location</span>
               <input id="admin-address" type="text" value="412 Oakridge Ave · Portland" class="form-input">
@@ -362,10 +383,16 @@
         <section class="admin-card admin-card-generate">
           <h2 class="admin-card-title">6. Generate Client Link & QR</h2>
           <p class="admin-card-desc">Pack all settings into a shareable URL. Scan the QR code or copy the link.</p>
-          <button id="generate-link-btn" type="button" class="btn-primary btn-generate">
-            <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span>
-            Generate Client Link & QR
-          </button>
+          <div class="generate-actions-row">
+            <button id="generate-link-btn" type="button" class="btn-primary btn-generate">
+              <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span>
+              Generate Client Link &amp; QR
+            </button>
+            <button id="live-preview-btn" type="button" class="btn-outline btn-live-preview">
+              <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+              Live Preview
+            </button>
+          </div>
           <div id="generated-output" class="generated-output hidden">
             <div class="generated-url-row">
               <input id="generated-url" type="text" readonly class="form-input generated-url-input">
@@ -375,6 +402,7 @@
             </div>
             <div class="qr-wrapper">
               <canvas id="qr-canvas"></canvas>
+              <img id="qr-fallback-img" class="hidden" width="256" height="256" alt="Generated QR Code" style="border-radius:8px;background:#fff;">
               <button id="download-qr-btn" type="button" class="btn-outline btn-download-qr">
                 <span class="material-symbols-outlined" aria-hidden="true">download</span> Download QR as PNG
               </button>
@@ -438,8 +466,6 @@
   <!-- Toast Notification -->
   <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
 
-  <!-- QR Code library (lightweight, no backend) -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
   <script src="app.js"></script>
 </body>
 
