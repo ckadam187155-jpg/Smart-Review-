@@ -428,7 +428,6 @@
     applyTheme(cfg.t);
 
     $('#business-name').textContent = cfg.n || 'Smart Review';
-    if ($('#trust-business-name')) $('#trust-business-name').textContent = cfg.n || 'our team';
     const addressRow = $('#business-address-row');
     const addressEl = $('#business-address');
     const addr = (cfg.a || '').trim();
@@ -630,10 +629,8 @@
       btn.setAttribute('aria-checked', val === selectedRating ? 'true' : 'false');
     });
     const label = $('#rating-label');
-    if (selectedRating > 0) {
-      label.textContent = `${selectedRating}.0 · ${RATING_LABELS[selectedRating]}`;
-    } else {
-      label.textContent = 'Tap a star';
+    if (label) {
+      label.textContent = selectedRating > 0 ? `${selectedRating}.0 · ${RATING_LABELS[selectedRating]}` : 'Tap a star';
     }
   }
 
@@ -788,12 +785,7 @@
     const comment = ($('#review-note').value || '').trim();
     const hasAnyInput = selectedRating > 0 || selectedPositiveTags.size > 0 || selectedNegativeTags.size > 0 || comment.length > 0;
     if (!hasAnyInput) {
-      $('#rating-label').textContent = 'Pick a tag or write a review!';
-      $('#rating-label').style.color = '#BA1A1A';
-      setTimeout(() => {
-        $('#rating-label').style.color = '';
-        renderStars();
-      }, 2000);
+      showToast('Pick a tag or write a review!', true);
       return;
     }
 

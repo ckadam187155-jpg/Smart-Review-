@@ -233,19 +233,20 @@ body {
   text-overflow: ellipsis;
 }
 
-/* Rating Section */
+/* Rating Section (Clean Google-Style) */
 .rating-section {
   padding: 20px;
+  background: #FFFFFF;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   border-bottom: 1px solid var(--outline-variant);
 }
 
 .section-header {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .section-headline {
@@ -257,64 +258,53 @@ body {
 }
 
 .section-subcopy {
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   font-size: 14.5px;
-  color: var(--on-surface-muted);
-  line-height: 1.5;
+  font-weight: 400;
+  color: #5F6368;
+  line-height: 1.45;
 }
 
 .star-container {
-  background: var(--surface-low);
-  border: 1px solid var(--outline-variant);
-  border-radius: 16px;
-  padding: 14px 16px;
+  background: #FFFFFF;
+  border: none;
+  border-radius: 0;
+  padding: 8px 0 4px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
-.star-meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-}
-
-.step-label {
-  font-size: 13px;
+.rate-heading {
+  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
   font-weight: 500;
-  color: rgba(27, 29, 26, 0.7);
-}
-
-.rating-pill {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--on-surface-muted);
-  padding: 4px 12px;
-  border-radius: 999px;
-  background: var(--surface-lowest);
-  border: 1px solid var(--outline-variant);
+  color: #202124;
+  text-align: left;
+  letter-spacing: 0;
 }
 
 .star-group {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
 }
 
 .star-btn {
   min-width: 52px;
-  min-height: 56px;
-  padding: 4px;
+  min-height: 58px;
+  padding: 2px;
   border: none;
   border-radius: 12px;
   background: transparent;
-  color: var(--star-empty);
+  color: transparent;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.12s ease, color 0.15s ease, background-color 0.15s ease;
+  transition: transform 0.12s ease;
 }
 
 .star-btn:active {
@@ -322,13 +312,18 @@ body {
 }
 
 .star-svg {
-  width: 42px;
-  height: 42px;
+  width: 48px;
+  height: 48px;
+  fill: transparent;
+  stroke: #5F6368;
+  stroke-width: 1.65;
+  stroke-linejoin: round;
+  transition: fill 0.15s ease, stroke 0.15s ease;
 }
 
-.star-btn.is-active {
-  color: var(--theme-secondary);
-  filter: drop-shadow(0 0 8px rgba(200, 162, 78, 0.48));
+.star-btn.is-active .star-svg {
+  fill: #FBBC04;
+  stroke: #FBBC04;
 }
 
 /* Highlights Section */
@@ -1646,34 +1641,11 @@ body {
 }
 
 /* Mobile Cover Image Prominence & Native Full-Height Layout */
-.star-scale-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--on-surface-muted);
-  padding: 0 6px;
-}
-
-.trust-anchor {
-  margin-top: auto;
-  padding: 14px 20px 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 500;
-  color: #8A948E;
-  text-align: center;
-}
-
 @media (max-width: 640px) {
   .customer-page {
     padding: 0;
     min-height: 100dvh;
-    background-color: var(--surface-lowest);
+    background-color: #FFFFFF;
   }
 
   .customer-main {
@@ -1688,7 +1660,8 @@ body {
     border: none;
     border-radius: 0;
     box-shadow: none;
-    justify-content: space-between;
+    background: #FFFFFF;
+    justify-content: flex-start;
   }
 
   .review-card__left {
@@ -1714,10 +1687,11 @@ body {
 
   .rating-section {
     flex: 1;
-    justify-content: center;
-    padding: 22px 20px;
-    gap: 20px;
+    justify-content: flex-start;
+    padding: 22px 20px 28px;
+    gap: 18px;
     border-bottom: none;
+    background: #FFFFFF;
   }
 
   .section-headline {
@@ -1727,32 +1701,33 @@ body {
   }
 
   .star-container {
-    padding: 30px 14px;
-    gap: 16px;
+    padding: 12px 0 8px;
+    gap: 14px;
   }
 
   .star-group {
-    gap: 6px;
+    justify-content: space-between;
+    gap: 4px;
   }
 
   .star-btn {
-    min-width: 52px;
-    min-height: 60px;
+    min-width: 54px;
+    min-height: 62px;
   }
 
   .star-svg {
-    width: 48px;
-    height: 48px;
+    width: 54px;
+    height: 54px;
   }
 }
 
 @media (max-width: 370px) {
   .star-btn {
-    min-width: 46px;
+    min-width: 48px;
   }
 
   .star-svg {
-    width: 42px;
-    height: 42px;
+    width: 46px;
+    height: 46px;
   }
 }

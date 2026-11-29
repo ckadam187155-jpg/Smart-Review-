@@ -5,10 +5,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Smart Review — Share Your Experience</title>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
     rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
   <!-- QR Code library loaded synchronously in head with fallback CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
@@ -60,12 +60,10 @@
           <section class="rating-section">
             <div class="section-header">
               <h1 class="section-headline">How was your experience?</h1>
-              <p class="section-subcopy">Share your quick feedback with us</p>
+              <p class="section-subcopy">Share your feedback</p>
             </div>
             <div class="star-container">
-              <div class="star-meta-row">
-                <span id="rating-label" class="rating-pill">Tap a star</span>
-              </div>
+              <h2 class="rate-heading">Rate and Review us</h2>
               <div id="star-group" class="star-group" role="radiogroup" aria-label="Overall rating from 1 to 5 stars">
                 <button type="button" role="radio" aria-checked="false" aria-label="1 star" data-star="1"
                   class="star-btn">
@@ -107,10 +105,6 @@
                     </path>
                   </svg>
                 </button>
-              </div>
-              <div class="star-scale-row" aria-hidden="true">
-                <span>Poor</span>
-                <span>Loved it!</span>
               </div>
             </div>
           </section>
@@ -195,11 +189,6 @@
             </div>
             <button id="done-reset-btn" type="button" class="btn-outline">Back to start</button>
           </section>
-        </div>
-
-        <div class="trust-anchor">
-          <span aria-hidden="true">🔒</span>
-          <span>Direct feedback to <span id="trust-business-name">Bistro Meridian</span></span>
         </div>
 
       </article>
@@ -506,7 +495,7 @@
   <!-- Toast Notification -->
   <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
 </body>
 
 </html>
