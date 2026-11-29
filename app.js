@@ -518,6 +518,12 @@
         renderHighlights();
         updateCTA();
         showStep('step-1');
+        setTimeout(() => {
+          const step1El = $('#step-1-view');
+          if (step1El) {
+            step1El.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 130);
         if (selectedRating >= (customerConfig.th || 4)) {
           triggerCelebration(selectedRating);
         } else {
