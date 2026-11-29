@@ -110,6 +110,7 @@ body {
   object-fit: cover;
   object-position: center;
   display: block;
+  filter: brightness(1.06) contrast(1.05) saturate(1.06);
   opacity: 0;
   transition: opacity 0.28s ease;
 }
@@ -166,42 +167,25 @@ body {
   pointer-events: none;
 }
 
-/* Floating Rounded Business Header Card */
+/* Flat Business Header (Seamless Below Cover Photo) */
 .identity-float-wrap {
   position: relative;
   z-index: 3;
-  margin: -18px 14px 16px 14px;
-}
-
-.identity-leaf {
-  position: absolute;
-  width: 34px;
-  height: 34px;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.identity-leaf-left {
-  left: -10px;
-  bottom: -6px;
-}
-
-.identity-leaf-right {
-  right: -10px;
-  top: -8px;
+  margin: 0;
 }
 
 .identity-row {
   position: relative;
   z-index: 2;
-  padding: 16px 18px;
+  padding: 16px 20px;
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #FFFFFF;
-  border-radius: 18px;
-  border: 1px solid rgba(17, 34, 26, 0.06);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  background: transparent;
+  border-radius: 0;
+  border: none;
+  border-bottom: 1px solid rgba(17, 34, 26, 0.08);
+  box-shadow: none;
 }
 
 .logo-badge {
@@ -305,10 +289,11 @@ body {
   background: transparent;
   border: none;
   border-radius: 0;
-  padding: 6px 0 4px;
+  margin-top: auto;
+  padding: 16px 0 4px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .rate-heading {
@@ -327,8 +312,8 @@ body {
   line-height: 1.32;
   color: #11221A;
   text-align: center;
-  margin-top: 26px;
-  padding-bottom: 4px;
+  margin-top: 20px;
+  padding-bottom: 2px;
 }
 
 .star-group {
@@ -1712,10 +1697,21 @@ body {
     background-color: #F8FBF8;
   }
 
+  .customer-page.is-idle {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
   .customer-main {
     max-width: 100%;
     min-height: 100dvh;
     flex: 1;
+  }
+
+  .customer-page.is-idle .customer-main {
+    height: 100dvh;
+    max-height: 100dvh;
   }
 
   .review-card {
@@ -1728,23 +1724,30 @@ body {
     justify-content: flex-start;
   }
 
+  .customer-page.is-idle .review-card {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
   .review-card__left {
     flex: 1;
+    display: flex;
+    flex-direction: column;
   }
 
   .cover-wrapper {
     aspect-ratio: auto;
-    height: 38dvh;
-    min-height: 260px;
-    max-height: 340px;
+    height: 34dvh;
+    min-height: 220px;
+    max-height: 295px;
   }
 
   .identity-float-wrap {
-    margin: -18px 14px 16px 14px;
+    margin: 0;
   }
 
   .identity-row {
-    padding: 16px 18px;
+    padding: 14px 20px;
   }
 
   .business-name {
@@ -1755,30 +1758,34 @@ body {
 
   .rating-section {
     flex: 1;
-    justify-content: space-evenly;
-    padding: 10px 20px 18px;
-    gap: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 18px 20px 10px;
+    gap: 12px;
     border-bottom: none;
     background: transparent;
   }
 
   .section-headline {
-    font-size: 32px;
+    font-size: 31px;
     line-height: 1.1;
     letter-spacing: -0.02em;
   }
 
   .rate-heading {
-    font-size: 23px;
+    font-size: 22px;
   }
 
   .feedback-request-text {
     font-size: 19px;
+    margin-top: 18px;
   }
 
   .star-container {
-    padding: 4px 0;
-    gap: 14px;
+    margin-top: auto;
+    padding: 8px 0 4px;
+    gap: 12px;
   }
 
   .star-group {
@@ -1788,16 +1795,16 @@ body {
 
   .star-btn {
     min-width: 54px;
-    min-height: 62px;
+    min-height: 60px;
   }
 
   .star-svg {
-    width: 54px;
-    height: 54px;
+    width: 52px;
+    height: 52px;
   }
 
   .botanical-wave-svg {
-    height: 92px;
+    height: 74px;
   }
 }
 

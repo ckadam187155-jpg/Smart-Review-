@@ -194,7 +194,7 @@
         img.onload = () => {
           let width = img.width > maxWidth ? maxWidth : img.width;
           let height = Math.round(img.height * (width / img.width));
-          let quality = 0.88;
+          let quality = 0.95;
           let dataUrl = '';
 
           const canvas = document.createElement('canvas');
@@ -828,20 +828,24 @@
     }
   }
   function showStep(step) {
+    const customerView = $('#customer-view');
     const step1 = $('#step-1-view');
     const success = $('#success-screen-view');
 
     if (step === 'idle') {
+      if (customerView) customerView.classList.add('is-idle');
       step1.classList.add('hidden');
       step1.style.display = 'none';
       success.classList.add('hidden');
       success.style.display = 'none';
     } else if (step === 'step-1') {
+      if (customerView) customerView.classList.remove('is-idle');
       step1.classList.remove('hidden');
       step1.style.display = 'flex';
       success.classList.add('hidden');
       success.style.display = 'none';
     } else if (step === 'success') {
+      if (customerView) customerView.classList.remove('is-idle');
       step1.classList.add('hidden');
       step1.style.display = 'none';
       success.classList.remove('hidden');
@@ -1249,7 +1253,7 @@
       coverFileEl.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        uploadPhotoToImgBB(file, 1200, $('#cover-upload-status'), $('#admin-cover-url'), 'ci');
+        uploadPhotoToImgBB(file, 2048, $('#cover-upload-status'), $('#admin-cover-url'), 'ci');
       });
     }
 
