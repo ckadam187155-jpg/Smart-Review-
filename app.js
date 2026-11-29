@@ -428,13 +428,17 @@
     applyTheme(cfg.t);
 
     $('#business-name').textContent = cfg.n || 'Smart Review';
+    if ($('#trust-business-name')) $('#trust-business-name').textContent = cfg.n || 'our team';
+    const addressRow = $('#business-address-row');
     const addressEl = $('#business-address');
     const addr = (cfg.a || '').trim();
     if (addr) {
       addressEl.textContent = addr;
+      if (addressRow) addressRow.classList.remove('hidden');
       addressEl.classList.remove('hidden');
     } else {
       addressEl.textContent = '';
+      if (addressRow) addressRow.classList.add('hidden');
       addressEl.classList.add('hidden');
     }
     document.title = `Share Your Experience — ${cfg.n || 'Smart Review'}`;
