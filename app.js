@@ -729,7 +729,6 @@
     const helperText = $('#cta-helper-text');
     const flowStrip = $('#flow-micro-strip');
     const toggleWrapper = $('#toggle-note-wrapper');
-    const noteContainer = $('#note-container');
 
     if (!shouldRouteToWhatsApp()) {
       btnLabel.textContent = 'Copy & Open Google Review';
@@ -746,9 +745,7 @@
       helperText.textContent = 'Your feedback will be sent directly to the business owner via WhatsApp.';
       helperText.classList.remove('hidden');
       flowStrip.classList.add('hidden');
-      toggleWrapper.classList.add('hidden');
-      noteContainer.classList.remove('hidden');
-      noteContainer.style.display = 'flex';
+      toggleWrapper.classList.remove('hidden');
     }
   }
 

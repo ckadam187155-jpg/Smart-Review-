@@ -262,7 +262,7 @@ body {
 .star-meta-row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px;
 }
 
@@ -1627,4 +1627,13 @@ body {
 .btn-primary:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* Mobile Cover Image Prominence */
+@media (max-width: 640px) {
+  .cover-wrapper {
+    aspect-ratio: 4 / 3;
+    min-height: 230px;
+    max-height: 300px;
+  }
 }
