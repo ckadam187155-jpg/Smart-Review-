@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
     rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
   <!-- QR Code library loaded synchronously in head with fallback CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
@@ -38,21 +38,31 @@
             <div class="cover-gradient" aria-hidden="true"></div>
           </div>
 
-          <div class="identity-row">
-            <div id="business-logo-wrap" class="logo-badge">
-              <img id="business-logo-img" src="" alt="" class="logo-img hidden">
-              <svg id="business-logo-fallback" width="22" height="22" viewBox="0 0 24 24" fill="none"
-                stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3L4.5 7.5v9L12 21l7.5-4.5v-9L12 3z"></path>
-                <path d="M12 21v-9"></path>
-                <path d="M19.5 7.5L12 12 4.5 7.5"></path>
-              </svg>
-            </div>
-            <div class="identity-text">
-              <span id="business-name" class="business-name">Bistro Meridian</span>
-              <div id="business-address-row" class="address-row">
-                <span class="material-symbols-outlined address-pin" aria-hidden="true">location_on</span>
-                <span id="business-address" class="business-address">412 Oakridge Ave · Portland</span>
+          <div class="identity-float-wrap">
+            <svg class="identity-leaf identity-leaf-left" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M40 38C22 38 10 26 8 8c18 2 30 14 32 30z" fill="#92C96B" fill-opacity="0.45"/>
+              <path d="M38 36C27 27 18 18 10 10" stroke="#78B852" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.5"/>
+            </svg>
+            <svg class="identity-leaf identity-leaf-right" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+              <path d="M8 38C26 38 38 26 40 8c-18 2-30 14-32 30z" fill="#92C96B" fill-opacity="0.45"/>
+              <path d="M10 36C21 27 30 18 38 10" stroke="#78B852" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.5"/>
+            </svg>
+            <div class="identity-row">
+              <div id="business-logo-wrap" class="logo-badge">
+                <img id="business-logo-img" src="" alt="" class="logo-img hidden">
+                <svg id="business-logo-fallback" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                  stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3L4.5 7.5v9L12 21l7.5-4.5v-9L12 3z"></path>
+                  <path d="M12 21v-9"></path>
+                  <path d="M19.5 7.5L12 12 4.5 7.5"></path>
+                </svg>
+              </div>
+              <div class="identity-text">
+                <span id="business-name" class="business-name">Bistro Meridian</span>
+                <div id="business-address-row" class="address-row">
+                  <span class="material-symbols-outlined address-pin" aria-hidden="true">location_on</span>
+                  <span id="business-address" class="business-address">412 Oakridge Ave · Portland</span>
+                </div>
               </div>
             </div>
           </div>
@@ -189,6 +199,23 @@
             </div>
             <button id="done-reset-btn" type="button" class="btn-outline">Back to start</button>
           </section>
+        </div>
+
+        <!-- Decorative Botanical Bottom Wave Frame -->
+        <div class="botanical-bottom-wave" aria-hidden="true">
+          <svg viewBox="0 0 430 96" preserveAspectRatio="none" class="botanical-wave-svg">
+            <!-- Soft warm cream back wave -->
+            <path d="M0,36 C95,8 175,62 275,38 C345,21 392,16 430,28 L430,96 L0,96 Z" fill="#F3EED4"/>
+            <!-- Fresh light green front wave -->
+            <path d="M0,56 C115,32 210,74 325,52 C378,42 408,44 430,52 L430,96 L0,96 Z" fill="#92C96B" fill-opacity="0.72"/>
+            <path d="M0,72 C130,52 240,84 360,66 C392,61 414,62 430,66 L430,96 L0,96 Z" fill="#78B852" fill-opacity="0.65"/>
+            <!-- Bottom-left leaves -->
+            <path d="M-4,96 C4,72 24,58 44,58 C38,78 20,92 -4,96 Z" fill="#78B852"/>
+            <path d="M18,96 C28,76 46,68 62,72 C52,86 36,94 18,96 Z" fill="#92C96B"/>
+            <!-- Bottom-right leaves -->
+            <path d="M434,96 C426,70 406,56 384,56 C390,78 408,92 434,96 Z" fill="#78B852"/>
+            <path d="M412,96 C402,76 384,68 368,72 C378,86 394,94 412,96 Z" fill="#92C96B"/>
+          </svg>
         </div>
 
       </article>
@@ -495,7 +522,7 @@
   <!-- Toast Notification -->
   <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=16"></script>
+  <script src="app.js?v=17"></script>
 </body>
 
 </html>
