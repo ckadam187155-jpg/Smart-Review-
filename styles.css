@@ -290,11 +290,12 @@ body {
   background: transparent;
   border: none;
   border-radius: 0;
-  margin-top: auto;
-  padding: 16px 0 4px;
+  flex: 1;
+  margin-top: 6px;
+  padding: 6px 0 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .rate-heading {
@@ -304,7 +305,7 @@ body {
   color: #1A2E23;
   text-align: center;
   letter-spacing: -0.01em;
-  margin-top: 22px;
+  margin-top: 6px;
 }
 
 .feedback-request-text {
@@ -314,8 +315,9 @@ body {
   line-height: 1.35;
   color: #11221A;
   text-align: center;
-  margin-top: 28px;
-  padding-bottom: 0;
+  margin-top: auto;
+  padding-top: 18px;
+  padding-bottom: 6px;
 }
 
 .star-group {
@@ -1766,9 +1768,9 @@ body {
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    padding: 16px 20px 4px;
-    gap: 12px;
+    justify-content: flex-start;
+    padding: 16px 20px 6px;
+    gap: 10px;
     border-bottom: none;
     background: transparent;
   }
@@ -1781,18 +1783,21 @@ body {
 
   .rate-heading {
     font-size: 22px;
-    margin-top: 20px;
+    margin-top: 6px;
   }
 
   .feedback-request-text {
     font-size: 12.5px;
-    margin-top: 28px;
+    margin-top: auto;
+    padding-top: 16px;
+    padding-bottom: 6px;
   }
 
   .star-container {
-    margin-top: auto;
-    padding: 8px 0 0;
-    gap: 12px;
+    flex: 1;
+    margin-top: 6px;
+    padding: 4px 0 0;
+    gap: 10px;
   }
 
   .star-group {
