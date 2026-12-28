@@ -454,12 +454,22 @@ body {
   gap: 10px;
 }
 
+.pick-feedback-divider {
+  width: 100%;
+  height: 1px;
+  background: #DCE5DC;
+  margin-bottom: 4px;
+}
+
 .pick-feedback-heading {
-  font-size: 17px;
-  font-weight: 700;
+  width: 100%;
+  font-size: clamp(24px, 7.2vw, 31px);
+  font-weight: 800;
+  line-height: 1.15;
   color: #171717;
-  letter-spacing: -0.015em;
-  margin-bottom: 2px;
+  letter-spacing: -0.02em;
+  text-align: center;
+  margin-bottom: 4px;
 }
 
 .option-card {
