@@ -490,11 +490,11 @@ body {
   transform: translate(-50%, -50%);
   background: conic-gradient(
     from 0deg,
-    transparent 0deg,
-    transparent 245deg,
-    rgba(255, 255, 255, 0.96) 305deg,
-    rgba(255, 255, 255, 0.35) 345deg,
-    transparent 360deg
+    #2D3431 0deg,
+    #2D3431 245deg,
+    #FFFFFF 300deg,
+    #D1D5DB 335deg,
+    #2D3431 360deg
   );
   animation: optionBorderSpin 2.6s linear infinite;
   z-index: -2;
@@ -506,7 +506,7 @@ body {
   position: absolute;
   inset: 2px;
   border-radius: 10px;
-  background: inherit;
+  background: #F1F3F4;
   z-index: -1;
   pointer-events: none;
 }
@@ -552,8 +552,8 @@ body {
 }
 
 .option-card-positive.is-selected {
-  background-color: #D7EED9;
-  border-color: #2E7D32;
+  background-color: #F1F3F4;
+  border-color: transparent;
 }
 
 .option-card-negative {
@@ -566,8 +566,8 @@ body {
 }
 
 .option-card-negative.is-selected {
-  background-color: #FFE3C4;
-  border-color: #C26D1F;
+  background-color: #F1F3F4;
+  border-color: transparent;
 }
 
 .group-section-title {
@@ -2688,16 +2688,19 @@ body {
 }
 
 .btn-primary.is-highlighted {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 6px 18px rgba(18, 60, 51, 0.24);
+  border: 1.5px solid #2D3431;
+  box-shadow: 0 0 0 4px rgba(229, 231, 235, 0.92), 0 8px 20px rgba(23, 23, 23, 0.22);
   animation: reviewUsPulse 2s ease-in-out infinite;
 }
 
 @keyframes reviewUsPulse {
   0%, 100% {
-    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.72), 0 4px 14px rgba(18, 60, 51, 0.2);
+    transform: scale(1);
+    box-shadow: 0 0 0 3px rgba(229, 231, 235, 0.85), 0 6px 16px rgba(23, 23, 23, 0.18);
   }
   50% {
-    box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.94), 0 8px 22px rgba(18, 60, 51, 0.28);
+    transform: scale(1.012);
+    box-shadow: 0 0 0 6px rgba(209, 213, 219, 0.95), 0 10px 24px rgba(23, 23, 23, 0.26);
   }
 }
 
