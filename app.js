@@ -810,11 +810,14 @@
     negGrid.querySelectorAll('.option-card-negative').forEach(btn => {
       btn.onclick = () => {
         const tag = btn.dataset.tag;
+        const alreadySelected = selectedNegativeTags.has(tag);
+        // Stay on page until "Review Us" is clicked; only selected option gets rotating border
         selectedPositiveTags.clear();
         selectedNegativeTags.clear();
-        selectedNegativeTags.add(tag);
+        if (!alreadySelected) {
+          selectedNegativeTags.add(tag);
+        }
         syncOptionSelectionUI();
-        handleWhatsAppFeedback();
       };
     });
   }
@@ -917,6 +920,13 @@
 
   async function handleCTA() {
     if (isSubmittingReview) return;
+
+    // If a negative option is selected, route to WhatsApp when "Review Us" is clicked
+    if (selectedNegativeTags.size > 0) {
+      handleWhatsAppFeedback();
+      return;
+    }
+
     isSubmittingReview = true;
 
     const generated = buildReviewText();
