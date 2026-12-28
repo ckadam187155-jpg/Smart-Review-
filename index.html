@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
     rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=29">
+  <link rel="stylesheet" href="styles.css?v=30">
   <!-- QR Code library loaded synchronously in head with fallback CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
@@ -228,6 +228,73 @@
     </div>
 
     <div id="admin-panel-content" class="hidden">
+      <div class="dashboard-shell">
+        <!-- Desktop Sidebar & Mobile Responsive Nav -->
+        <aside class="dashboard-sidebar" aria-label="Admin navigation">
+          <div class="sidebar-brand">
+            <div class="sidebar-brand-icon">
+              <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+            </div>
+            <div>
+              <div class="sidebar-brand-title">REVSTIQ</div>
+              <div class="sidebar-brand-sub">Admin Console</div>
+            </div>
+          </div>
+
+          <nav id="dashboard-nav" class="dashboard-nav" role="tablist">
+            <button type="button" class="dash-nav-btn is-active" data-tab="overview" role="tab" aria-selected="true">
+              <span class="material-symbols-outlined" aria-hidden="true">dashboard</span>
+              <span>Overview</span>
+            </button>
+            <button type="button" class="dash-nav-btn" data-tab="feedback" role="tab" aria-selected="false">
+              <span class="material-symbols-outlined" aria-hidden="true">reviews</span>
+              <span>Feedback</span>
+            </button>
+            <button type="button" class="dash-nav-btn" data-tab="analytics" role="tab" aria-selected="false">
+              <span class="material-symbols-outlined" aria-hidden="true">analytics</span>
+              <span>Analytics</span>
+            </button>
+            <button type="button" class="dash-nav-btn" data-tab="qr-nfc" role="tab" aria-selected="false">
+              <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span>
+              <span>QR &amp; NFC</span>
+            </button>
+            <button type="button" class="dash-nav-btn" data-tab="customization" role="tab" aria-selected="false">
+              <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+              <span>Customization</span>
+            </button>
+            <button type="button" class="dash-nav-btn" data-tab="settings" role="tab" aria-selected="false">
+              <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+              <span>Settings</span>
+            </button>
+          </nav>
+
+          <div class="sidebar-footer">
+            <button type="button" id="sidebar-lock-btn" class="sidebar-footer-btn">
+              <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+              <span>Lock Admin</span>
+            </button>
+            <a href="#" onclick="location.hash='';return false;" class="sidebar-footer-link">
+              <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+              <span>Customer View</span>
+            </a>
+          </div>
+        </aside>
+
+        <div class="dashboard-workspace">
+          <!-- Tab 1: Overview -->
+          <section id="tab-overview" class="dash-tab-panel" role="tabpanel"></section>
+
+          <!-- Tab 2: Feedback -->
+          <section id="tab-feedback" class="dash-tab-panel hidden" role="tabpanel"></section>
+
+          <!-- Tab 3: Analytics -->
+          <section id="tab-analytics" class="dash-tab-panel hidden" role="tabpanel"></section>
+
+          <!-- Tab 4: QR & NFC -->
+          <section id="tab-qr-nfc" class="dash-tab-panel hidden" role="tabpanel"></section>
+
+          <!-- Tab 5: Customization (PRESERVED EXISTING BUSINESS STUDIO) -->
+          <section id="tab-customization" class="dash-tab-panel dash-tab-studio hidden" role="tabpanel">
     <header class="admin-header">
       <div class="admin-header-inner">
         <div class="admin-header-left">
@@ -240,6 +307,10 @@
           </div>
         </div>
         <div class="admin-header-actions">
+          <button type="button" class="admin-lock-btn" data-switch-tab="overview" title="Back to Admin Dashboard">
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+            <span>Back to Dashboard</span>
+          </button>
           <button id="lock-admin-btn" type="button" class="admin-lock-btn" title="Lock Admin Panel">
             <span class="material-symbols-outlined" aria-hidden="true">lock</span>
             <span>Lock</span>
@@ -440,6 +511,23 @@
       </span>
       <span class="footer-powered">·Customer Experience System</span>
     </footer>
+          </section>
+
+          <!-- Tab 6: Settings -->
+          <section id="tab-settings" class="dash-tab-panel hidden" role="tabpanel"></section>
+        </div>
+      </div>
+
+      <!-- Feedback Detail Modal -->
+      <div id="feedback-detail-modal" class="dash-modal hidden" role="dialog" aria-modal="true" aria-labelledby="fb-modal-title">
+        <div class="dash-modal-card">
+          <div class="dash-modal-header">
+            <h3 id="fb-modal-title" class="dash-modal-title">Feedback Details</h3>
+            <button type="button" id="fb-modal-close" class="dash-modal-close" aria-label="Close">&times;</button>
+          </div>
+          <div id="fb-modal-body" class="dash-modal-body"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -460,8 +548,9 @@
   <!-- Toast Notification -->
   <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
 
-  <script src="feedback-bank.js?v=29"></script>
-  <script src="app.js?v=29"></script>
+  <script src="feedback-bank.js?v=30"></script>
+  <script src="app.js?v=30"></script>
+  <script src="admin-dashboard.js?v=30"></script>
 </body>
 
 </html>

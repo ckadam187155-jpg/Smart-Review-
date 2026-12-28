@@ -10,7 +10,16 @@
 
   // ── Admin Access Password (change this to update your #myadmin PIN/password) ──
   const ADMIN_PASS = "2026";
+  const ADMIN_PASS_OVERRIDE_KEY = 'revstiq_admin_pass_v1';
   const ADMIN_SESSION_KEY = 'sr_admin_unlocked';
+
+  function getActiveAdminPass() {
+    try {
+      return localStorage.getItem(ADMIN_PASS_OVERRIDE_KEY) || ADMIN_PASS;
+    } catch (e) {
+      return ADMIN_PASS;
+    }
+  }
 
   // ── ImgBB API Key (get a free key at https://api.imgbb.com/ to auto-host uploaded photos) ──
   const IMGBB_API_KEY = "42775f8ccb2d52cf750218245eb2e595";
@@ -281,7 +290,10 @@
       initAdmin();
       adminInitialized = true;
     }
-    document.title = 'Business Theme & Settings — Admin';
+    if (window.REVSTIQ_DASHBOARD && typeof window.REVSTIQ_DASHBOARD.onShow === 'function') {
+      window.REVSTIQ_DASHBOARD.onShow();
+    }
+    document.title = 'REVSTIQ Admin Dashboard';
   }
 
   function bindAdminLogin() {
@@ -294,7 +306,7 @@
 
     const attemptUnlock = (e) => {
       if (e) e.preventDefault();
-      if (input.value.trim() === ADMIN_PASS) {
+      if (input.value.trim() === getActiveAdminPass()) {
         try { sessionStorage.setItem(ADMIN_SESSION_KEY, '1'); } catch (err) { /* ignore */ }
         if (errEl) errEl.classList.add('hidden');
         input.value = '';
@@ -357,6 +369,60 @@
   let sessionNegativeOptions = [];
 
   const LAST_COMBO_STORAGE_KEY = 'revstiq_last_feedback_combo_v1';
+  const EVENTS_STORAGE_KEY = 'revstiq_events_v1';
+  const FEEDBACK_STORAGE_KEY = 'revstiq_feedback_v1';
+  let currentSessionSource = 'direct';
+  let currentSessionLocation = '';
+  let currentSessionFeedbackId = null;
+
+  function loadStoredArray(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) { return []; }
+  }
+
+  function saveStoredArray(key, arr, maxLen) {
+    try {
+      localStorage.setItem(key, JSON.stringify(arr.slice(0, maxLen || 500)));
+    } catch (e) { /* ignore quota */ }
+  }
+
+  function trackEvent(type, extra) {
+    const events = loadStoredArray(EVENTS_STORAGE_KEY);
+    events.unshift(Object.assign({
+      type: type,
+      src: currentSessionSource,
+      loc: currentSessionLocation,
+      biz: customerConfig ? customerConfig.n : '',
+      ts: new Date().toISOString()
+    }, extra || {}));
+    saveStoredArray(EVENTS_STORAGE_KEY, events, 1000);
+  }
+
+  function recordFeedbackSubmission(channel) {
+    const list = loadStoredArray(FEEDBACK_STORAGE_KEY);
+    const id = currentSessionFeedbackId || ('FB-' + Math.random().toString(36).slice(2, 6).toUpperCase() + Date.now().toString().slice(-3));
+    currentSessionFeedbackId = id;
+    const entry = {
+      id: id,
+      biz: customerConfig ? customerConfig.n : '',
+      cat: customerConfig ? (customerConfig.cat || 'restaurant') : 'restaurant',
+      rating: selectedRating,
+      positives: [...selectedPositiveTags],
+      negatives: [...selectedNegativeTags],
+      comment: ($('#review-note') ? $('#review-note').value : '').trim(),
+      src: currentSessionSource,
+      loc: currentSessionLocation,
+      channel: channel || 'google',
+      status: channel === 'whatsapp' ? 'Sent to Manager' : 'Google Clicked',
+      ts: new Date().toISOString()
+    };
+    const filtered = list.filter(item => item.id !== id);
+    filtered.unshift(entry);
+    saveStoredArray(FEEDBACK_STORAGE_KEY, filtered, 500);
+  }
 
   function shuffleArray(arr) {
     const copy = arr.slice();
@@ -541,10 +607,17 @@
     logoWrap.style.borderColor = cfg.t.s;
     logoWrap.style.color = cfg.t.s;
 
+    const urlParams = new URLSearchParams(location.search);
+    const rawSrc = (urlParams.get('src') || '').toLowerCase();
+    currentSessionSource = (rawSrc === 'qr' || rawSrc === 'nfc') ? rawSrc : 'direct';
+    currentSessionLocation = (urlParams.get('loc') || '').trim();
+    currentSessionFeedbackId = null;
+
     selectedRating = 0;
     selectedPositiveTags.clear();
     selectedNegativeTags.clear();
     pickSessionFeedbackOptions();
+    trackEvent('page_visit');
 
     renderStars();
     renderHighlights();
@@ -554,6 +627,7 @@
     $$('.star-btn').forEach(btn => {
       btn.onclick = () => {
         selectedRating = parseInt(btn.dataset.star, 10);
+        trackEvent('rating_selected', { rating: selectedRating });
         renderStars();
         updateCTA();
         showStep('step-1');
@@ -788,6 +862,8 @@
       showToast('Owner WhatsApp number is not configured.', true);
       return;
     }
+    recordFeedbackSubmission('whatsapp');
+    trackEvent('feedback_submitted', { channel: 'whatsapp', rating: selectedRating });
     const message = buildFeedbackMessage();
     const waUrl = `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
     showToast('Opening WhatsApp...');
@@ -797,6 +873,10 @@
   async function handleCTA() {
     const reviewText = buildReviewText();
     const googleUrl = getGoogleReviewUrl(customerConfig);
+
+    recordFeedbackSubmission('google');
+    trackEvent('feedback_submitted', { channel: 'google', rating: selectedRating });
+    trackEvent('google_click', { rating: selectedRating });
 
     if (reviewText) {
       copyToClipboard(reviewText).then((copied) => {
@@ -1607,6 +1687,54 @@
     return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+
+  // ══════════════════════════════════════════════════════════════
+  // ADMIN DASHBOARD BRIDGE API
+  // ══════════════════════════════════════════════════════════════
+  window.REVSTIQ_ADMIN_API = {
+    getState: () => adminState,
+    buildShareableUrl: (cfg, extraParams) => {
+      const baseUrl = buildShareableUrl(cfg || adminState);
+      if (!extraParams) return baseUrl;
+      const u = new URL(baseUrl);
+      Object.keys(extraParams).forEach(k => {
+        if (extraParams[k]) u.searchParams.set(k, extraParams[k]);
+      });
+      return u.toString();
+    },
+    generateLink: () => generateLink(),
+    copyToClipboard: (txt) => copyToClipboard(txt),
+    showToast: (msg, err) => showToast(msg, err),
+    getGoogleReviewUrl: (cfg) => getGoogleReviewUrl(cfg || adminState),
+    normalizeWhatsApp: (num) => normalizeWhatsApp(num),
+    getBusinessInitials: (name) => getBusinessInitials(name),
+    getEvents: () => loadStoredArray(EVENTS_STORAGE_KEY),
+    getFeedback: () => loadStoredArray(FEEDBACK_STORAGE_KEY),
+    clearLocalData: () => {
+      try {
+        localStorage.removeItem(EVENTS_STORAGE_KEY);
+        localStorage.removeItem(FEEDBACK_STORAGE_KEY);
+      } catch (e) { /* ignore */ }
+    },
+    lockAdmin: () => {
+      try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) { /* ignore */ }
+      route();
+    },
+    changePassword: (currentPass, newPass) => {
+      if (currentPass !== getActiveAdminPass()) {
+        return { ok: false, error: 'Current password is incorrect.' };
+      }
+      if (!newPass || newPass.length < 4) {
+        return { ok: false, error: 'New password must be at least 4 characters.' };
+      }
+      try {
+        localStorage.setItem(ADMIN_PASS_OVERRIDE_KEY, newPass);
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: 'Unable to save password in browser storage.' };
+      }
+    }
+  };
 
   // ══════════════════════════════════════════════════════════════
   // BOOT
