@@ -842,7 +842,10 @@
     // Google Review is always equally accessible regardless of star rating or selected options
     if (btnLabel) btnLabel.textContent = 'Review Us';
     if (btnIcon) btnIcon.textContent = 'arrow_forward';
-    if (btn) btn.className = hasSelection ? 'btn-primary is-highlighted' : 'btn-primary';
+    if (btn) {
+      btn.classList.add('btn-primary');
+      btn.classList.toggle('is-highlighted', hasSelection);
+    }
     if (toggleWrapper) toggleWrapper.classList.remove('hidden');
   }
 
