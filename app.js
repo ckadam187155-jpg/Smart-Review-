@@ -619,18 +619,17 @@
     const emojiEl = $('#celebration-emoji');
     const starsEl = overlay ? overlay.querySelector('.celebration-stars') : null;
     const titleEl = $('#celebration-title');
-    const subEl = $('#celebration-subtitle');
     const burst = $('#celebration-burst');
-    if (!overlay || !titleEl || !subEl) return;
+    if (!overlay || !titleEl) return;
 
     clearTimeout(celebrationTimer);
 
     const copyMap = {
-      5: { emoji: '🤩', title: 'You made our day!', sub: 'Thank you so much — pick your feedback below.', confetti: true },
-      4: { emoji: '😊', title: 'So glad you enjoyed it!', sub: 'Pick your feedback below to share with us.', confetti: true },
-      3: { emoji: '🙂', title: 'Thanks for rating us!', sub: 'Pick your feedback below so we can keep improving.', confetti: false },
-      2: { emoji: '😕', title: 'Thanks for your honesty', sub: 'Pick your feedback below so we can do better.', confetti: false },
-      1: { emoji: '😔', title: "We're sorry to hear that", sub: 'Tell us what happened below so we can fix it.', confetti: false }
+      5: { emoji: '🤩', title: 'You made our day!', confetti: true },
+      4: { emoji: '😊', title: 'So glad you enjoyed it!', confetti: true },
+      3: { emoji: '🙂', title: 'Thanks for rating us!', confetti: false },
+      2: { emoji: '😕', title: 'Thanks for your honesty', confetti: false },
+      1: { emoji: '😔', title: "We're sorry to hear that", confetti: false }
     };
     const info = copyMap[rating] || copyMap[5];
 
@@ -640,9 +639,8 @@
       void emojiEl.offsetWidth;
       emojiEl.style.animation = '';
     }
-    if (starsEl) starsEl.classList.toggle('hidden', !info.confetti);
+    if (starsEl) starsEl.classList.remove('hidden');
     titleEl.textContent = info.title;
-    subEl.textContent = info.sub;
 
     // Pure CSS GPU-accelerated warm gold/cream/teal confetti burst for 4-5 stars
     if (burst) {
