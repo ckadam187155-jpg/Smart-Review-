@@ -796,20 +796,40 @@
     posGrid.querySelectorAll('.option-card-positive').forEach(btn => {
       btn.onclick = () => {
         const tag = btn.dataset.tag;
-        selectedPositiveTags.add(tag);
-        btn.classList.add('is-selected');
-        handleCTA();
+        const alreadySelected = selectedPositiveTags.has(tag);
+        // Ensure only the single selected option has the rotating border animation
+        selectedPositiveTags.clear();
+        selectedNegativeTags.clear();
+        if (!alreadySelected) {
+          selectedPositiveTags.add(tag);
+        }
+        syncOptionSelectionUI();
       };
     });
 
     negGrid.querySelectorAll('.option-card-negative').forEach(btn => {
       btn.onclick = () => {
         const tag = btn.dataset.tag;
-        selectedNegativeTags.add(tag);
-        btn.classList.add('is-selected');
-        handleWhatsAppFeedback();
+        const alreadySelected = selectedNegativeTags.has(tag);
+        // Ensure only the single selected option has the rotating border animation
+        selectedPositiveTags.clear();
+        selectedNegativeTags.clear();
+        if (!alreadySelected) {
+          selectedNegativeTags.add(tag);
+        }
+        syncOptionSelectionUI();
       };
     });
+  }
+
+  function syncOptionSelectionUI() {
+    $$('#positive-highlights-grid .option-card-positive').forEach(b => {
+      b.classList.toggle('is-selected', selectedPositiveTags.has(b.dataset.tag));
+    });
+    $$('#negative-highlights-grid .option-card-negative').forEach(b => {
+      b.classList.toggle('is-selected', selectedNegativeTags.has(b.dataset.tag));
+    });
+    updateCTA();
   }
 
   function updateCTA() {
@@ -817,11 +837,12 @@
     const btnIcon = $('#continue-btn-icon');
     const btn = $('#continue-btn');
     const toggleWrapper = $('#toggle-note-wrapper');
+    const hasSelection = (selectedPositiveTags.size + selectedNegativeTags.size) > 0;
 
     // Google Review is always equally accessible regardless of star rating or selected options
     if (btnLabel) btnLabel.textContent = 'Review Us';
     if (btnIcon) btnIcon.textContent = 'arrow_forward';
-    if (btn) btn.className = 'btn-primary';
+    if (btn) btn.className = hasSelection ? 'btn-primary is-highlighted' : 'btn-primary';
     if (toggleWrapper) toggleWrapper.classList.remove('hidden');
   }
 
@@ -870,32 +891,61 @@
     window.location.href = waUrl;
   }
 
+  let isSubmittingReview = false;
+  let copyPopupTimer = null;
+
+  function showCopySuccessPopup(onDone) {
+    const popup = $('#copy-success-popup');
+    if (!popup) {
+      if (onDone) onDone();
+      return;
+    }
+    clearTimeout(copyPopupTimer);
+    popup.classList.remove('hidden');
+    void popup.offsetWidth;
+    popup.classList.add('is-visible');
+
+    copyPopupTimer = setTimeout(() => {
+      popup.classList.remove('is-visible');
+      setTimeout(() => {
+        popup.classList.add('hidden');
+        isSubmittingReview = false;
+        if (onDone) onDone();
+      }, 250);
+    }, 3000);
+  }
+
   async function handleCTA() {
-    const reviewText = buildReviewText();
+    if (isSubmittingReview) return;
+    isSubmittingReview = true;
+
+    const generated = buildReviewText();
+    const fallbackText = selectedRating > 0
+      ? `Rated ${selectedRating}/5 stars at ${customerConfig.n}.`
+      : `Visited ${customerConfig.n}.`;
+    const textToCopy = generated || fallbackText;
     const googleUrl = getGoogleReviewUrl(customerConfig);
+
+    const copied = await copyToClipboard(textToCopy);
+    if (!copied) {
+      isSubmittingReview = false;
+      showToast('Could not copy review to clipboard. Please try again.', true);
+      return;
+    }
 
     recordFeedbackSubmission('google');
     trackEvent('feedback_submitted', { channel: 'google', rating: selectedRating });
     trackEvent('google_click', { rating: selectedRating });
 
-    if (reviewText) {
-      copyToClipboard(reviewText).then((copied) => {
-        if (copied) {
-          showToast('Feedback copied! Opening Google...');
-        }
-      });
-    }
-
-    const win = window.open(googleUrl, '_blank', 'noopener,noreferrer');
-    if (!win) {
-      window.location.href = googleUrl;
-      return;
-    }
-
-    showStep('success');
-    $('#success-subcopy').textContent = reviewText
-      ? `Your selected feedback has been copied. You can paste and submit it on Google for ${customerConfig.n}.`
-      : `Google Review opened for ${customerConfig.n}.`;
+    showCopySuccessPopup(() => {
+      const win = window.open(googleUrl, '_blank', 'noopener,noreferrer');
+      if (!win) {
+        window.location.href = googleUrl;
+        return;
+      }
+      showStep('success');
+      $('#success-subcopy').textContent = `Your review has been copied. Paste it on Google to help future visitors of ${customerConfig.n}.`;
+    });
   }
   function showStep(step) {
     const customerView = $('#customer-view');

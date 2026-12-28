@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
     rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="stylesheet" href="styles.css?v=31">
   <!-- QR Code library loaded synchronously in head with fallback CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
@@ -545,12 +545,20 @@
     </div>
   </div>
 
+  <!-- Copy Success Popup (3 seconds) -->
+  <div id="copy-success-popup" class="copy-success-popup hidden" role="status" aria-live="polite">
+    <div class="copy-success-card">
+      <span class="material-symbols-outlined copy-success-check" aria-hidden="true">check_circle</span>
+      <p class="copy-success-msg"><strong>Your review was copied successfully! Paste it on Google.</strong></p>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
 
-  <script src="feedback-bank.js?v=30"></script>
-  <script src="app.js?v=30"></script>
-  <script src="admin-dashboard.js?v=30"></script>
+  <script src="feedback-bank.js?v=31"></script>
+  <script src="app.js?v=31"></script>
+  <script src="admin-dashboard.js?v=31"></script>
 </body>
 
 </html>
