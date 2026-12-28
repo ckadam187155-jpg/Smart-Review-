@@ -722,24 +722,18 @@
     posGrid.querySelectorAll('.option-card-positive').forEach(btn => {
       btn.onclick = () => {
         const tag = btn.dataset.tag;
-        if (selectedPositiveTags.has(tag)) {
-          selectedPositiveTags.delete(tag);
-        } else {
-          selectedPositiveTags.add(tag);
-        }
-        btn.classList.toggle('is-selected', selectedPositiveTags.has(tag));
+        selectedPositiveTags.add(tag);
+        btn.classList.add('is-selected');
+        handleCTA();
       };
     });
 
     negGrid.querySelectorAll('.option-card-negative').forEach(btn => {
       btn.onclick = () => {
         const tag = btn.dataset.tag;
-        if (selectedNegativeTags.has(tag)) {
-          selectedNegativeTags.delete(tag);
-        } else {
-          selectedNegativeTags.add(tag);
-        }
-        btn.classList.toggle('is-selected', selectedNegativeTags.has(tag));
+        selectedNegativeTags.add(tag);
+        btn.classList.add('is-selected');
+        handleWhatsAppFeedback();
       };
     });
   }
