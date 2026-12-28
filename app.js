@@ -768,14 +768,16 @@
     const cfg = customerConfig;
     const negTags = [...selectedNegativeTags];
     const posTags = [...selectedPositiveTags];
-    const comment = ($('#review-note').value || '').trim();
+    const comment = ($('#review-note') ? $('#review-note').value : '').trim();
 
-    let lines = [];
-    lines.push(`📋 Feedback for ${cfg.n}`);
-    if (selectedRating > 0) lines.push(`⭐ Rating: ${selectedRating}/5`);
-    if (posTags.length > 0) lines.push(`✅ Positives: ${posTags.join(', ')}`);
-    if (negTags.length > 0) lines.push(`⚠️ Improvements: ${negTags.join(', ')}`);
-    if (comment) lines.push(`💬 Comment: ${comment}`);
+    const lines = [];
+    lines.push(`*Customer Feedback — ${cfg.n}*`);
+    if (cfg.a) lines.push(`Location: ${cfg.a}`);
+    if (selectedRating > 0) lines.push(`Rating: ${selectedRating} / 5 Stars`);
+    if (negTags.length > 0) lines.push(`Issue Reported: ${negTags.join(', ')}`);
+    if (posTags.length > 0) lines.push(`Positives Noted: ${posTags.join(', ')}`);
+    if (comment) lines.push(`Customer Comment: ${comment}`);
+    lines.push('Submitted via Smart Review');
 
     return lines.join('\n');
   }
@@ -788,6 +790,7 @@
     }
     const message = buildFeedbackMessage();
     const waUrl = `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
+    showToast('Opening WhatsApp...');
     window.location.href = waUrl;
   }
 
@@ -1037,12 +1040,33 @@
     $('#admin-hex-secondary').textContent = s.t.s;
     $('#admin-hex-background').textContent = s.t.b;
     $('#admin-hex-button').textContent = s.t.bt;
-    $('#admin-threshold').value = String(s.th);
+    if ($('#admin-threshold')) $('#admin-threshold').value = String(s.th);
+    updateWhatsAppStatusHint();
+  }
+
+  function updateWhatsAppStatusHint() {
+    const hintEl = $('#admin-wa-status');
+    if (!hintEl) return;
+    const raw = ($('#admin-whatsapp') ? $('#admin-whatsapp').value : '').trim();
+    const clean = normalizeWhatsApp(raw);
+    if (clean && clean.length >= 10) {
+      hintEl.textContent = `✓ Negative feedback routes to: https://wa.me/${clean}`;
+      hintEl.classList.add('is-valid');
+      hintEl.classList.remove('is-warn');
+    } else if (raw) {
+      hintEl.textContent = '⚠ Enter at least 10 digits (10-digit Indian numbers auto-prepend 91).';
+      hintEl.classList.remove('is-valid');
+      hintEl.classList.add('is-warn');
+    } else {
+      hintEl.textContent = 'Enter a 10-digit or country-code number for direct negative feedback routing.';
+      hintEl.classList.remove('is-valid', 'is-warn');
+    }
   }
 
   function renderAdminTags() {
     const posContainer = $('#admin-positive-tags');
     const negContainer = $('#admin-negative-tags');
+    if (!posContainer || !negContainer) return;
 
     posContainer.innerHTML = (adminState.pt || []).map((tag, i) =>
       `<button type="button" class="tag-chip tag-chip-positive" data-idx="${i}">
@@ -1129,10 +1153,13 @@
     }
 
     const previewHighlights = $('#preview-highlights');
-    const tags = (s.pt || []).slice(0, 4);
-    previewHighlights.innerHTML = tags.map(tag =>
-      `<div class="preview-tag preview-tag-positive">${escapeHtml(tag.l)}</div>`
-    ).join('');
+    if (previewHighlights) {
+      const posSample = (s.pt || []).slice(0, 2);
+      const negSample = (s.nt || []).slice(0, 2);
+      previewHighlights.innerHTML =
+        posSample.map(tag => `<div class="preview-tag preview-tag-positive">${escapeHtml(tag.l)}</div>`).join('') +
+        negSample.map(tag => `<div class="preview-tag preview-tag-negative">${escapeHtml(tag.l)}</div>`).join('');
+    }
   }
 
   function bindAdminEvents() {
@@ -1150,9 +1177,20 @@
         if (key === 'l' && $('#logo-upload-status')) $('#logo-upload-status').textContent = '';
         if (key === 'ci' && $('#cover-upload-status')) $('#cover-upload-status').textContent = '';
         if (key === 'n') renderRecentDropdown($(el).value);
+        if (key === 'w') updateWhatsAppStatusHint();
         updateAdminPreview();
       });
     });
+
+    // Lock Admin button
+    const lockBtn = $('#lock-admin-btn');
+    if (lockBtn) {
+      lockBtn.addEventListener('click', () => {
+        try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) { /* ignore */ }
+        route();
+        showToast('Admin panel locked.');
+      });
+    }
 
     // Recent Businesses dropdown triggers
     const adminNameEl = $('#admin-name');
@@ -1265,37 +1303,43 @@
     }
 
     // Threshold
-    $('#admin-threshold').addEventListener('change', () => {
-      adminState.th = parseInt($('#admin-threshold').value, 10);
-    });
+    if ($('#admin-threshold')) {
+      $('#admin-threshold').addEventListener('change', () => {
+        adminState.th = parseInt($('#admin-threshold').value, 10);
+      });
+    }
 
     // Add positive tag
-    $('#add-positive-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = $('#new-positive-input');
-      const val = input.value.trim();
-      if (!val) return;
-      adminState.pt.push({ l: val, i: 'star' });
-      adminState.cat = 'custom';
-      if (categoryEl) categoryEl.value = 'custom';
-      input.value = '';
-      renderAdminTags();
-      updateAdminPreview();
-    });
+    if ($('#add-positive-form')) {
+      $('#add-positive-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = $('#new-positive-input');
+        const val = input.value.trim();
+        if (!val) return;
+        adminState.pt.push({ l: val, i: 'star' });
+        adminState.cat = 'custom';
+        if (categoryEl) categoryEl.value = 'custom';
+        input.value = '';
+        renderAdminTags();
+        updateAdminPreview();
+      });
+    }
 
     // Add negative tag
-    $('#add-negative-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = $('#new-negative-input');
-      const val = input.value.trim();
-      if (!val) return;
-      adminState.nt.push({ l: val, i: 'report' });
-      adminState.cat = 'custom';
-      if (categoryEl) categoryEl.value = 'custom';
-      input.value = '';
-      renderAdminTags();
-      updateAdminPreview();
-    });
+    if ($('#add-negative-form')) {
+      $('#add-negative-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = $('#new-negative-input');
+        const val = input.value.trim();
+        if (!val) return;
+        adminState.nt.push({ l: val, i: 'report' });
+        adminState.cat = 'custom';
+        if (categoryEl) categoryEl.value = 'custom';
+        input.value = '';
+        renderAdminTags();
+        updateAdminPreview();
+      });
+    }
 
     // Generate Link & QR
     $('#generate-link-btn').addEventListener('click', generateLink);
@@ -1481,6 +1525,9 @@
 
     $('#generated-url').value = cleanUrl;
     $('#generated-output').classList.remove('hidden');
+    if ($('#link-meta-badge')) {
+      $('#link-meta-badge').textContent = `✓ Compact URL (${cleanUrl.length} chars) · Ready to scan`;
+    }
 
     const canvas = $('#qr-canvas');
     const fallbackImg = $('#qr-fallback-img');
