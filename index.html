@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
     rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=22">
+  <link rel="stylesheet" href="styles.css?v=23">
   <!-- QR Code library loaded synchronously in head with fallback CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
@@ -115,27 +115,21 @@
         <!-- ─── Right / Bottom: Tags + Comment + CTA ─── -->
         <div class="review-card__right">
 
-          <!-- Step 1: Highlights + Comment + Action (hidden until a star is tapped) -->
+          <!-- Step 1: Randomized Feedback Options + Comment + Actions (hidden until a star is tapped) -->
           <div id="step-1-view" class="step-view hidden">
             <section class="highlights-section">
-              <div id="positive-group-wrap" class="sentiment-group hidden">
+              <!-- Section 1: Positive Feedback (4 randomized options) -->
+              <div id="positive-group-wrap" class="sentiment-group">
                 <div class="highlights-header">
-                  <div class="highlights-meta-row">
-                    <span class="step-label">Step 2 · Pick what stood out</span>
-                    <button id="more-options-btn" type="button" class="more-options-btn">More options ↻</button>
-                  </div>
-                  <div class="group-intent-label group-intent-positive">
-                    <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
-                    <span>Loved it? Tap to share on Google</span>
-                  </div>
+                  <span class="group-section-title">What went well?</span>
                 </div>
                 <div id="positive-highlights-grid" class="highlights-grid"></div>
               </div>
 
-              <div id="negative-group-wrap" class="sentiment-group hidden">
-                <div class="negative-prompt-box">
-                  <span class="material-symbols-outlined negative-prompt-icon" aria-hidden="true">chat</span>
-                  <p class="negative-prompt-text">We're sorry to hear that. Tell the manager privately so we can fix it.</p>
+              <!-- Section 2: Negative Feedback (2 randomized options) -->
+              <div id="negative-group-wrap" class="sentiment-group">
+                <div class="highlights-header">
+                  <span class="group-section-title">What could be improved?</span>
                 </div>
                 <div id="negative-highlights-grid" class="highlights-grid"></div>
               </div>
@@ -157,21 +151,17 @@
               </div>
             </section>
 
-            <!-- CTA -->
+            <!-- CTA (Always equally accessible regardless of star rating or selection) -->
             <section class="cta-section">
-              <button id="continue-btn" type="button" class="btn-primary btn-shimmer">
-                <span id="continue-btn-label">Copy & Open Google Review</span>
+              <button id="continue-btn" type="button" class="btn-primary">
+                <span id="continue-btn-label">Copy &amp; Open Google Review</span>
                 <span id="continue-btn-icon" class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
               </button>
-              <p id="cta-helper-text" class="cta-helper">Your review is written & copied automatically — just tap Paste
-                on Google.</p>
-              <div id="flow-micro-strip" class="flow-strip">
-                <span>1. Pick tags</span>
-                <span aria-hidden="true">→</span>
-                <span>2. Auto-copied</span>
-                <span aria-hidden="true">→</span>
-                <span>3. Paste on Google</span>
-              </div>
+              <button id="whatsapp-feedback-btn" type="button" class="btn-outline btn-whatsapp-secondary hidden">
+                <span class="material-symbols-outlined" aria-hidden="true">chat</span>
+                <span>Send Feedback to Management</span>
+              </button>
+              <p id="cta-helper-text" class="cta-helper">Select any options above, copy your feedback, and share on Google.</p>
             </section>
           </div>
 
@@ -514,7 +504,8 @@
   <!-- Toast Notification -->
   <div id="toast-notification" class="toast-notification" role="status" aria-live="polite"></div>
 
-  <script src="app.js?v=22"></script>
+  <script src="feedback-bank.js?v=23"></script>
+  <script src="app.js?v=23"></script>
 </body>
 
 </html>

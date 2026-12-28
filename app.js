@@ -353,7 +353,51 @@
   let selectedRating = 0;
   let selectedPositiveTags = new Set();
   let selectedNegativeTags = new Set();
-  let highlightPage = 0;
+  let sessionPositiveOptions = [];
+  let sessionNegativeOptions = [];
+
+  const LAST_COMBO_STORAGE_KEY = 'revstiq_last_feedback_combo_v1';
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function pickSessionFeedbackOptions() {
+    const bank = window.REVSTIQ_FEEDBACK_BANK || { positive: [], negative: [] };
+    const posPool = Array.isArray(bank.positive) ? bank.positive : [];
+    const negPool = Array.isArray(bank.negative) ? bank.negative : [];
+
+    let lastSignature = '';
+    try {
+      lastSignature = localStorage.getItem(LAST_COMBO_STORAGE_KEY) || '';
+    } catch (e) { /* ignore storage unavailable */ }
+
+    let pickedPos = [];
+    let pickedNeg = [];
+    let signature = '';
+
+    // Pick 4 positive + 2 negative without duplicates, avoiding repeating the previous session's combo
+    for (let attempt = 0; attempt < 6; attempt++) {
+      pickedPos = shuffleArray(posPool).slice(0, 4);
+      pickedNeg = shuffleArray(negPool).slice(0, 2);
+      signature = pickedPos.join('|') + '||' + pickedNeg.join('|');
+      if (signature !== lastSignature) break;
+    }
+
+    sessionPositiveOptions = pickedPos;
+    sessionNegativeOptions = pickedNeg;
+
+    try {
+      localStorage.setItem(LAST_COMBO_STORAGE_KEY, signature);
+    } catch (e) { /* ignore storage unavailable */ }
+  }
 
   const CATEGORY_CODES = { restaurant: 'h', cafe: 'c', gym: 'g', salon: 's' };
   const CODE_TO_CATEGORY = { h: 'restaurant', c: 'cafe', g: 'gym', s: 'salon' };
@@ -500,7 +544,7 @@
     selectedRating = 0;
     selectedPositiveTags.clear();
     selectedNegativeTags.clear();
-    highlightPage = 0;
+    pickSessionFeedbackOptions();
 
     renderStars();
     renderHighlights();
@@ -509,13 +553,8 @@
 
     $$('.star-btn').forEach(btn => {
       btn.onclick = () => {
-        const nextRating = parseInt(btn.dataset.star, 10);
-        // Clear previous selections when switching rating so positive & negative never mix
-        selectedPositiveTags.clear();
-        selectedNegativeTags.clear();
-        selectedRating = nextRating;
+        selectedRating = parseInt(btn.dataset.star, 10);
         renderStars();
-        renderHighlights();
         updateCTA();
         showStep('step-1');
         setTimeout(() => {
@@ -524,11 +563,6 @@
             step1El.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }
         }, 130);
-        if (selectedRating >= (customerConfig.th || 4)) {
-          triggerCelebration(selectedRating);
-        } else {
-          dismissCelebration();
-        }
       };
     });
 
@@ -541,18 +575,18 @@
       toggleBtn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
     };
 
-    $('#more-options-btn').onclick = () => {
-      highlightPage++;
-      renderHighlights();
-    };
-
     $('#continue-btn').onclick = handleCTA;
+
+    const waBtn = $('#whatsapp-feedback-btn');
+    if (waBtn) {
+      waBtn.onclick = handleWhatsAppFeedback;
+    }
 
     $('#done-reset-btn').onclick = () => {
       selectedRating = 0;
       selectedPositiveTags.clear();
       selectedNegativeTags.clear();
-      highlightPage = 0;
+      pickSessionFeedbackOptions();
       renderStars();
       renderHighlights();
       updateCTA();
@@ -641,134 +675,83 @@
   }
 
   function renderHighlights() {
-    const cfg = customerConfig;
-    const posWrap = $('#positive-group-wrap');
-    const negWrap = $('#negative-group-wrap');
     const posGrid = $('#positive-highlights-grid');
     const negGrid = $('#negative-highlights-grid');
-    const threshold = cfg.th || 4;
-    const isPositive = selectedRating >= threshold;
-    const isNegative = selectedRating > 0 && selectedRating < threshold;
 
-    if (posWrap) posWrap.classList.toggle('hidden', !isPositive);
-    if (negWrap) negWrap.classList.toggle('hidden', !isNegative);
-
-    const allPos = cfg.pt || [];
-    const pageSize = 4;
-    const totalPages = Math.ceil(allPos.length / pageSize);
-    const page = highlightPage % (totalPages || 1);
-    const visiblePos = allPos.slice(page * pageSize, page * pageSize + pageSize);
-
-    posGrid.innerHTML = visiblePos.map(tag => `
-      <button type="button" class="option-card option-card-positive${selectedPositiveTags.has(tag.l) ? ' is-selected' : ''}" data-tag="${escapeAttr(tag.l)}">
-        <span class="material-symbols-outlined card-icon" aria-hidden="true">${tag.i}</span>
-        <span class="card-label">${escapeHtml(tag.l)}</span>
-        <span class="sparkle-badge"><span class="material-symbols-outlined">auto_awesome</span></span>
+    posGrid.innerHTML = sessionPositiveOptions.map(label => `
+      <button type="button" class="option-card option-card-positive${selectedPositiveTags.has(label) ? ' is-selected' : ''}" data-tag="${escapeAttr(label)}">
+        <span class="card-label">${escapeHtml(label)}</span>
+        <span class="material-symbols-outlined option-check-icon" aria-hidden="true">check_circle</span>
       </button>
     `).join('');
 
-    const allNeg = cfg.nt || [];
-    const visibleNeg = allNeg.slice(0, 2);
-    negGrid.innerHTML = visibleNeg.map(tag => `
-      <button type="button" class="option-card option-card-negative${selectedNegativeTags.has(tag.l) ? ' is-selected' : ''}" data-tag="${escapeAttr(tag.l)}">
-        <span class="material-symbols-outlined card-icon" aria-hidden="true">${tag.i}</span>
-        <span class="card-label">${escapeHtml(tag.l)}</span>
+    negGrid.innerHTML = sessionNegativeOptions.map(label => `
+      <button type="button" class="option-card option-card-negative${selectedNegativeTags.has(label) ? ' is-selected' : ''}" data-tag="${escapeAttr(label)}">
+        <span class="card-label">${escapeHtml(label)}</span>
+        <span class="material-symbols-outlined option-check-icon" aria-hidden="true">check_circle</span>
       </button>
     `).join('');
 
     posGrid.querySelectorAll('.option-card-positive').forEach(btn => {
       btn.onclick = () => {
         const tag = btn.dataset.tag;
-        selectedNegativeTags.clear();
-        selectedPositiveTags.add(tag);
-        btn.classList.add('is-selected');
-        updateCTA();
-
-        const reviewText = buildReviewText();
-        const googleUrl = getGoogleReviewUrl(customerConfig);
-        copyToClipboard(reviewText).then((copied) => {
-          if (copied) showToast('Review copied! Opening Google...');
-        });
-
-        const win = window.open(googleUrl, '_blank', 'noopener,noreferrer');
-        if (!win) {
-          window.location.href = googleUrl;
-          return;
+        if (selectedPositiveTags.has(tag)) {
+          selectedPositiveTags.delete(tag);
+        } else {
+          selectedPositiveTags.add(tag);
         }
-        showStep('success');
-        $('#success-subcopy').textContent = `Your review has been copied. Paste it on Google to help future visitors of ${customerConfig.n}.`;
+        btn.classList.toggle('is-selected', selectedPositiveTags.has(tag));
       };
     });
 
     negGrid.querySelectorAll('.option-card-negative').forEach(btn => {
       btn.onclick = () => {
         const tag = btn.dataset.tag;
-        selectedPositiveTags.clear();
-        selectedNegativeTags.add(tag);
-        btn.classList.add('is-selected');
-        updateCTA();
-
-        const wa = normalizeWhatsApp(customerConfig.w);
-        if (!wa) {
-          showToast('Owner WhatsApp number is not configured.', true);
-          showStep('success');
-          $('#success-subcopy').textContent = `Your feedback has been noted. Thank you for helping ${customerConfig.n} improve.`;
-          return;
+        if (selectedNegativeTags.has(tag)) {
+          selectedNegativeTags.delete(tag);
+        } else {
+          selectedNegativeTags.add(tag);
         }
-        const message = buildFeedbackMessage();
-        const waUrl = `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
-        window.location.href = waUrl;
+        btn.classList.toggle('is-selected', selectedNegativeTags.has(tag));
       };
     });
-  }
-
-  function shouldRouteToWhatsApp() {
-    const threshold = customerConfig.th || 4;
-    if (selectedNegativeTags.size > 0) return true;
-    if (selectedRating > 0 && selectedRating < threshold) return true;
-    return false;
   }
 
   function updateCTA() {
     const btnLabel = $('#continue-btn-label');
     const btnIcon = $('#continue-btn-icon');
     const btn = $('#continue-btn');
+    const waBtn = $('#whatsapp-feedback-btn');
     const helperText = $('#cta-helper-text');
-    const flowStrip = $('#flow-micro-strip');
     const toggleWrapper = $('#toggle-note-wrapper');
 
-    if (!shouldRouteToWhatsApp()) {
-      btnLabel.textContent = 'Copy & Open Google Review';
-      btnIcon.textContent = 'arrow_forward';
-      btn.className = 'btn-primary btn-shimmer';
-      helperText.textContent = 'Your review is written & copied automatically — just tap Paste on Google.';
+    // Google Review is always equally accessible regardless of star rating or selected options
+    if (btnLabel) btnLabel.textContent = 'Copy & Open Google Review';
+    if (btnIcon) btnIcon.textContent = 'arrow_forward';
+    if (btn) btn.className = 'btn-primary';
+    if (helperText) {
+      helperText.textContent = 'Select any options above, copy your feedback, and share on Google.';
       helperText.classList.remove('hidden');
-      flowStrip.classList.remove('hidden');
-      toggleWrapper.classList.remove('hidden');
-    } else {
-      btnLabel.textContent = 'Send Feedback to Management';
-      btnIcon.textContent = 'send';
-      btn.className = 'btn-primary btn-constructive';
-      helperText.textContent = 'Your feedback will be sent directly to the business owner via WhatsApp.';
-      helperText.classList.remove('hidden');
-      flowStrip.classList.add('hidden');
-      toggleWrapper.classList.remove('hidden');
+    }
+    if (toggleWrapper) toggleWrapper.classList.remove('hidden');
+
+    if (waBtn) {
+      const hasWa = !!normalizeWhatsApp(customerConfig && customerConfig.w);
+      waBtn.classList.toggle('hidden', !hasWa);
     }
   }
 
   function buildReviewText() {
-    const tags = [...selectedPositiveTags];
+    const posTags = [...selectedPositiveTags];
+    const negTags = [...selectedNegativeTags];
     const comment = ($('#review-note').value || '').trim();
-    let parts = [];
+    const parts = [];
 
-    if (tags.length > 0) {
-      parts.push('I really enjoyed the ' + tags.map(t => t.toLowerCase()).join(', ') + '.');
-    }
+    if (posTags.length > 0) parts.push(posTags.join(' '));
+    if (negTags.length > 0) parts.push(negTags.join(' '));
     if (comment) parts.push(comment);
-    if (parts.length === 0) parts.push('Great experience overall!');
 
-    const starText = selectedRating > 0 ? ' ' + '⭐'.repeat(selectedRating) : '';
-    return parts.join(' ') + starText;
+    return parts.join(' ').trim();
   }
 
   function buildFeedbackMessage() {
@@ -780,52 +763,46 @@
     let lines = [];
     lines.push(`📋 Feedback for ${cfg.n}`);
     if (selectedRating > 0) lines.push(`⭐ Rating: ${selectedRating}/5`);
-    if (negTags.length > 0) lines.push(`⚠️ Issues: ${negTags.join(', ')}`);
     if (posTags.length > 0) lines.push(`✅ Positives: ${posTags.join(', ')}`);
+    if (negTags.length > 0) lines.push(`⚠️ Improvements: ${negTags.join(', ')}`);
     if (comment) lines.push(`💬 Comment: ${comment}`);
 
     return lines.join('\n');
   }
 
+  function handleWhatsAppFeedback() {
+    const wa = normalizeWhatsApp(customerConfig.w);
+    if (!wa) {
+      showToast('Owner WhatsApp number is not configured.', true);
+      return;
+    }
+    const message = buildFeedbackMessage();
+    const waUrl = `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
+    window.location.href = waUrl;
+  }
+
   async function handleCTA() {
-    const comment = ($('#review-note').value || '').trim();
-    const hasAnyInput = selectedRating > 0 || selectedPositiveTags.size > 0 || selectedNegativeTags.size > 0 || comment.length > 0;
-    if (!hasAnyInput) {
-      showToast('Pick a tag or write a review!', true);
+    const reviewText = buildReviewText();
+    const googleUrl = getGoogleReviewUrl(customerConfig);
+
+    if (reviewText) {
+      copyToClipboard(reviewText).then((copied) => {
+        if (copied) {
+          showToast('Feedback copied! Opening Google...');
+        }
+      });
+    }
+
+    const win = window.open(googleUrl, '_blank', 'noopener,noreferrer');
+    if (!win) {
+      window.location.href = googleUrl;
       return;
     }
 
-    if (!shouldRouteToWhatsApp()) {
-      const reviewText = buildReviewText();
-      const googleUrl = getGoogleReviewUrl(customerConfig);
-
-      copyToClipboard(reviewText).then((copied) => {
-        if (copied) {
-          showToast('Review copied to clipboard!');
-        }
-      });
-
-      $('#continue-btn-label').textContent = '✓ Copied! Opening Google...';
-      const win = window.open(googleUrl, '_blank', 'noopener,noreferrer');
-      if (!win) {
-        window.location.href = googleUrl;
-        return;
-      }
-
-      showStep('success');
-      $('#success-subcopy').textContent = `Your review has been copied. Paste it on Google to help future visitors of ${customerConfig.n}.`;
-    } else {
-      const wa = normalizeWhatsApp(customerConfig.w);
-      if (!wa) {
-        showToast('Owner WhatsApp number is not configured.', true);
-        showStep('success');
-        $('#success-subcopy').textContent = `Your feedback has been noted. Thank you for helping ${customerConfig.n} improve.`;
-        return;
-      }
-      const message = buildFeedbackMessage();
-      const waUrl = `https://wa.me/${wa}?text=${encodeURIComponent(message)}`;
-      window.location.href = waUrl;
-    }
+    showStep('success');
+    $('#success-subcopy').textContent = reviewText
+      ? `Your selected feedback has been copied. You can paste and submit it on Google for ${customerConfig.n}.`
+      : `Google Review opened for ${customerConfig.n}.`;
   }
   function showStep(step) {
     const customerView = $('#customer-view');

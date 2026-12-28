@@ -419,75 +419,79 @@ body {
 .option-card {
   position: relative;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  min-height: 88px;
-  padding: 14px;
-  border-radius: 16px;
+  min-height: 76px;
+  padding: 14px 14px;
+  border-radius: 14px;
   text-align: left;
   font-family: inherit;
   cursor: pointer;
-  transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.option-card .card-icon {
-  font-size: 22px;
+.option-card:active {
+  transform: scale(0.98);
 }
 
 .option-card .card-label {
-  font-size: 14.5px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 700;
   line-height: 1.3;
-  color: var(--on-surface);
+  color: #171717;
+}
+
+.option-check-icon {
+  font-size: 18px;
+  opacity: 0;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease;
+}
+
+.option-card.is-selected .option-check-icon {
+  opacity: 1;
 }
 
 .option-card-positive {
-  background-color: #F4F8F5;
-  border: 1px solid #D3E1D8;
+  background-color: #E8F5E9;
+  border: 1.5px solid #C8E6C9;
 }
 
-.option-card-positive .card-icon {
-  color: #0F4C3A;
+.option-card-positive .option-check-icon {
+  color: #2E7D32;
 }
 
 .option-card-positive.is-selected {
-  background-color: #FBF5E4;
-  border-color: #C9A24B;
-  box-shadow: 0 2px 12px rgba(201, 162, 75, 0.18);
-  transform: scale(1.02);
-}
-
-.sparkle-badge {
-  display: none;
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  color: #C9A24B;
-}
-
-.sparkle-badge .material-symbols-outlined {
-  font-size: 16px;
-}
-
-.option-card-positive.is-selected .sparkle-badge {
-  display: inline-flex;
+  background-color: #D7EED9;
+  border-color: #2E7D32;
 }
 
 .option-card-negative {
-  background-color: #F7F3ED;
-  border: 1px solid #D9C7BA;
+  background-color: #FFF0DF;
+  border: 1.5px solid #F3D2B0;
 }
 
-.option-card-negative .card-icon {
-  color: #8E523F;
+.option-card-negative .option-check-icon {
+  color: #C26D1F;
 }
 
 .option-card-negative.is-selected {
-  background-color: #F3EAE1;
-  border-color: #A8644E;
-  box-shadow: 0 2px 10px rgba(168, 100, 78, 0.14);
+  background-color: #FFE3C4;
+  border-color: #C26D1F;
+}
+
+.group-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #171717;
+  letter-spacing: -0.01em;
+}
+
+.btn-whatsapp-secondary {
+  width: 100%;
+  min-height: 48px;
 }
 
 /* Divider */
