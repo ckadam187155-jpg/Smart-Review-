@@ -662,15 +662,32 @@
     }, 1350);
   }
 
+  const STAR_REACTIONS = {
+    1: { emoji: '😔', text: "We're sorry — tell us what happened" },
+    2: { emoji: '😕', text: 'We value your honest feedback' },
+    3: { emoji: '🙂', text: 'Thanks for sharing your thoughts' },
+    4: { emoji: '😊', text: 'Glad you had a great visit!' },
+    5: { emoji: '🤩', text: 'Awesome! Thank you so much!' }
+  };
+
   function renderStars() {
     $$('.star-btn').forEach(btn => {
       const val = parseInt(btn.dataset.star, 10);
       btn.classList.toggle('is-active', val <= selectedRating);
       btn.setAttribute('aria-checked', val === selectedRating ? 'true' : 'false');
     });
-    const label = $('#rating-label');
-    if (label) {
-      label.textContent = selectedRating > 0 ? `${selectedRating}.0 · ${RATING_LABELS[selectedRating]}` : 'Tap a star';
+    const reactionWrap = $('#star-emoji-reaction');
+    const emojiIcon = $('#star-emoji-icon');
+    const emojiText = $('#star-emoji-text');
+    if (reactionWrap && emojiIcon && emojiText) {
+      const reaction = STAR_REACTIONS[selectedRating];
+      if (reaction) {
+        emojiIcon.textContent = reaction.emoji;
+        emojiText.textContent = reaction.text;
+        reactionWrap.classList.remove('hidden');
+      } else {
+        reactionWrap.classList.add('hidden');
+      }
     }
   }
 
@@ -721,24 +738,13 @@
     const btnLabel = $('#continue-btn-label');
     const btnIcon = $('#continue-btn-icon');
     const btn = $('#continue-btn');
-    const waBtn = $('#whatsapp-feedback-btn');
-    const helperText = $('#cta-helper-text');
     const toggleWrapper = $('#toggle-note-wrapper');
 
     // Google Review is always equally accessible regardless of star rating or selected options
-    if (btnLabel) btnLabel.textContent = 'Copy & Open Google Review';
+    if (btnLabel) btnLabel.textContent = 'Review Us';
     if (btnIcon) btnIcon.textContent = 'arrow_forward';
     if (btn) btn.className = 'btn-primary';
-    if (helperText) {
-      helperText.textContent = 'Select any options above, copy your feedback, and share on Google.';
-      helperText.classList.remove('hidden');
-    }
     if (toggleWrapper) toggleWrapper.classList.remove('hidden');
-
-    if (waBtn) {
-      const hasWa = !!normalizeWhatsApp(customerConfig && customerConfig.w);
-      waBtn.classList.toggle('hidden', !hasWa);
-    }
   }
 
   function buildReviewText() {

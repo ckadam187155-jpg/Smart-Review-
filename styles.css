@@ -315,8 +315,8 @@ body {
   line-height: 1.35;
   color: #11221A;
   text-align: center;
-  margin-top: auto;
-  padding-top: 18px;
+  margin-top: 0;
+  padding-top: 8px;
   padding-bottom: 6px;
 }
 
@@ -326,6 +326,42 @@ body {
   justify-content: space-between;
   gap: 6px;
   width: 100%;
+  margin: auto 0;
+}
+
+.star-emoji-reaction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(17, 34, 26, 0.08);
+  animation: emojiPop 0.22s ease-out;
+}
+
+.star-emoji-icon {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.star-emoji-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #171717;
+}
+
+@keyframes emojiPop {
+  from {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .star-btn {
@@ -418,15 +454,23 @@ body {
   gap: 10px;
 }
 
+.pick-feedback-heading {
+  font-size: 17px;
+  font-weight: 700;
+  color: #171717;
+  letter-spacing: -0.015em;
+  margin-bottom: 2px;
+}
+
 .option-card {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  min-height: 76px;
-  padding: 14px 14px;
-  border-radius: 14px;
+  gap: 8px;
+  min-height: 58px;
+  padding: 11px 13px;
+  border-radius: 12px;
   text-align: left;
   font-family: inherit;
   cursor: pointer;
@@ -439,9 +483,9 @@ body {
 }
 
 .option-card .card-label {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
-  line-height: 1.3;
+  line-height: 1.32;
   color: #171717;
 }
 
@@ -1788,8 +1832,8 @@ body {
 
   .feedback-request-text {
     font-size: 12.5px;
-    margin-top: auto;
-    padding-top: 16px;
+    margin-top: 0;
+    padding-top: 6px;
     padding-bottom: 6px;
   }
 
@@ -1803,6 +1847,7 @@ body {
   .star-group {
     justify-content: space-between;
     gap: 4px;
+    margin: auto 0;
   }
 
   .star-btn {
