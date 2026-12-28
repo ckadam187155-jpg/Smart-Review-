@@ -810,14 +810,11 @@
     negGrid.querySelectorAll('.option-card-negative').forEach(btn => {
       btn.onclick = () => {
         const tag = btn.dataset.tag;
-        const alreadySelected = selectedNegativeTags.has(tag);
-        // Ensure only the single selected option has the rotating border animation
         selectedPositiveTags.clear();
         selectedNegativeTags.clear();
-        if (!alreadySelected) {
-          selectedNegativeTags.add(tag);
-        }
+        selectedNegativeTags.add(tag);
         syncOptionSelectionUI();
+        handleWhatsAppFeedback();
       };
     });
   }
