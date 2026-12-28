@@ -557,6 +557,7 @@
         renderStars();
         updateCTA();
         showStep('step-1');
+        triggerCelebration(selectedRating);
         setTimeout(() => {
           const step1El = $('#step-1-view');
           if (step1El) {
@@ -613,8 +614,10 @@
   }
 
   function triggerCelebration(rating) {
-    if (rating !== 4 && rating !== 5) return;
+    if (rating < 1 || rating > 5) return;
     const overlay = $('#celebration-overlay');
+    const emojiEl = $('#celebration-emoji');
+    const starsEl = overlay ? overlay.querySelector('.celebration-stars') : null;
     const titleEl = $('#celebration-title');
     const subEl = $('#celebration-subtitle');
     const burst = $('#celebration-burst');
@@ -622,44 +625,53 @@
 
     clearTimeout(celebrationTimer);
 
-    if (rating === 5) {
-      titleEl.textContent = 'You made our day!';
-      subEl.textContent = 'Thank you so much. Tap what you loved most below.';
-    } else {
-      titleEl.textContent = 'So glad you enjoyed it!';
-      subEl.textContent = 'Tap what stood out to share on Google.';
-    }
+    const copyMap = {
+      5: { emoji: '🤩', title: 'You made our day!', sub: 'Thank you so much — pick your feedback below.', confetti: true },
+      4: { emoji: '😊', title: 'So glad you enjoyed it!', sub: 'Pick your feedback below to share with us.', confetti: true },
+      3: { emoji: '🙂', title: 'Thanks for rating us!', sub: 'Pick your feedback below so we can keep improving.', confetti: false },
+      2: { emoji: '😕', title: 'Thanks for your honesty', sub: 'Pick your feedback below so we can do better.', confetti: false },
+      1: { emoji: '😔', title: "We're sorry to hear that", sub: 'Tell us what happened below so we can fix it.', confetti: false }
+    };
+    const info = copyMap[rating] || copyMap[5];
 
-    // Pure CSS GPU-accelerated warm gold/cream/teal confetti burst
+    if (emojiEl) {
+      emojiEl.textContent = info.emoji;
+      emojiEl.style.animation = 'none';
+      void emojiEl.offsetWidth;
+      emojiEl.style.animation = '';
+    }
+    if (starsEl) starsEl.classList.toggle('hidden', !info.confetti);
+    titleEl.textContent = info.title;
+    subEl.textContent = info.sub;
+
+    // Pure CSS GPU-accelerated warm gold/cream/teal confetti burst for 4-5 stars
     if (burst) {
-      const colors = ['#C8A24E', '#E5C573', '#123C33', '#F7EED7', '#D4AF37'];
-      const pieces = [];
-      for (let i = 0; i < 18; i++) {
-        const angle = (Math.PI * 2 * i) / 18 + (Math.random() * 0.25 - 0.125);
-        const dist = 95 + Math.random() * 110;
-        const tx = Math.round(Math.cos(angle) * dist) + 'px';
-        const ty = Math.round(Math.sin(angle) * dist) + 'px';
-        const rot = Math.round(Math.random() * 360 - 180) + 'deg';
-        const color = colors[i % colors.length];
-        pieces.push(`<span class="confetti-piece" style="--tx:${tx};--ty:${ty};--rot:${rot};background:${color};"></span>`);
+      if (info.confetti) {
+        const colors = ['#C8A24E', '#E5C573', '#123C33', '#F7EED7', '#D4AF37'];
+        const pieces = [];
+        for (let i = 0; i < 18; i++) {
+          const angle = (Math.PI * 2 * i) / 18 + (Math.random() * 0.25 - 0.125);
+          const dist = 95 + Math.random() * 110;
+          const tx = Math.round(Math.cos(angle) * dist) + 'px';
+          const ty = Math.round(Math.sin(angle) * dist) + 'px';
+          const rot = Math.round(Math.random() * 360 - 180) + 'deg';
+          const color = colors[i % colors.length];
+          pieces.push(`<span class="confetti-piece" style="--tx:${tx};--ty:${ty};--rot:${rot};background:${color};"></span>`);
+        }
+        burst.innerHTML = pieces.join('');
+      } else {
+        burst.innerHTML = '';
       }
-      burst.innerHTML = pieces.join('');
     }
 
     overlay.classList.remove('hidden');
-    // Force reflow so transition plays smoothly
     void overlay.offsetWidth;
     overlay.classList.add('is-visible');
     overlay.onclick = dismissCelebration;
 
     celebrationTimer = setTimeout(() => {
       dismissCelebration();
-      $$('.option-card-positive').forEach(card => {
-        card.classList.remove('is-staggered');
-        void card.offsetWidth;
-        card.classList.add('is-staggered');
-      });
-    }, 1350);
+    }, 1250);
   }
 
   const STAR_REACTIONS = {

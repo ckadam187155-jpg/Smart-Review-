@@ -1564,6 +1564,29 @@ body {
   }
 }
 
+.celebration-emoji {
+  font-size: 46px;
+  line-height: 1;
+  margin-bottom: 6px;
+  display: inline-block;
+  animation: emojiBounce 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes emojiBounce {
+  0% {
+    opacity: 0;
+    transform: scale(0.5) translateY(8px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.14) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
 .celebration-stars {
   display: inline-flex;
   align-items: center;
