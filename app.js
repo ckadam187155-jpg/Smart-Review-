@@ -27,7 +27,7 @@
   // ── Default Demo Config ──
   const DEFAULT_CONFIG = {
     cat: 'restaurant',
-    n: 'The Urban Table',
+    n: 'REVSTIQ',
     a: 'Surat, Gujarat',
     g: '',
     w: '',
@@ -284,7 +284,7 @@
     const samples = [
       {
         id: 'DEMO-01',
-        biz: 'The Urban Table',
+        biz: 'REVSTIQ',
         cat: 'restaurant',
         rating: 5,
         positives: ['Loved the atmosphere.'],
@@ -298,7 +298,7 @@
       },
       {
         id: 'DEMO-02',
-        biz: 'The Urban Table',
+        biz: 'REVSTIQ',
         cat: 'restaurant',
         rating: 4,
         positives: ['Great experience!'],
@@ -312,7 +312,7 @@
       },
       {
         id: 'DEMO-03',
-        biz: 'The Urban Table',
+        biz: 'REVSTIQ',
         cat: 'restaurant',
         rating: 3,
         positives: [],
