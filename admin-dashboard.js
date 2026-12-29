@@ -860,15 +860,21 @@
     });
     $('#dash-open-base-url').addEventListener('click', () => window.open(baseClientUrl, '_blank', 'noopener,noreferrer'));
 
-    $('#dash-dl-png').addEventListener('click', () => {
-      const canvas = $('#dash-qr-canvas');
-      if (!canvas || canvas.classList.contains('hidden')) {
-        api().showToast('Use a QR link without offline fallback to export PNG.', true);
+    $('#dash-dl-png').addEventListener('click', async () => {
+      const state = api().getState() || {};
+      const slug = selectedLoc.slug || 'main';
+      const exportCanvas = document.createElement('canvas');
+      const ok = await api().renderPremiumQR(exportCanvas, qrUrl, {
+        size: 1024,
+        colorDark: (state.t && state.t.p) || '#123C33'
+      });
+      const sourceCanvas = ok ? exportCanvas : $('#dash-qr-canvas');
+      if (!sourceCanvas || sourceCanvas.classList.contains('hidden')) {
+        api().showToast('QR canvas unavailable for PNG export.', true);
         return;
       }
-      const slug = selectedLoc.slug || 'main';
-      if (canvas.toBlob) {
-        canvas.toBlob(blob => {
+      if (sourceCanvas.toBlob) {
+        sourceCanvas.toBlob(blob => {
           if (!blob) return;
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -878,22 +884,23 @@
           a.click();
           document.body.removeChild(a);
           setTimeout(() => URL.revokeObjectURL(url), 1500);
-          api().showToast('QR PNG downloaded!');
+          api().showToast('High-res QR PNG downloaded!');
         }, 'image/png');
       }
     });
 
-    $('#dash-dl-svg').addEventListener('click', () => {
-      const canvas = $('#dash-qr-canvas');
-      if (!canvas || canvas.classList.contains('hidden')) {
-        api().showToast('QR canvas unavailable for SVG export.', true);
+    $('#dash-dl-svg').addEventListener('click', async () => {
+      const state = api().getState() || {};
+      const svgContent = await api().buildQrSvg(qrUrl, {
+        colorDark: (state.t && state.t.p) || '#123C33'
+      });
+      if (!svgContent) {
+        api().showToast('QR SVG unavailable.', true);
         return;
       }
-      const pngDataUrl = canvas.toDataURL('image/png');
-      const svgContent = `<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><rect width="256" height="256" fill="#FFFFFF"/><image href="${pngDataUrl}" width="256" height="256"/></svg>`;
       const slug = selectedLoc.slug || 'main';
       downloadBlobFile(`${(state.n || 'REVSTIQ').replace(/[^a-zA-Z0-9]/g, '_')}_${slug}_QR.svg`, svgContent, 'image/svg+xml;charset=utf-8');
-      api().showToast('QR SVG downloaded!');
+      api().showToast('Vector QR SVG downloaded!');
     });
   }
 
@@ -902,42 +909,20 @@
     const fb = $('#dash-qr-fallback');
     const state = api().getState() || {};
     if (!canvas) return;
-    if (typeof QRCode !== 'undefined') {
-      const host = document.createElement('div');
-      host.style.cssText = 'position:fixed;left:-9999px;top:-9999px;';
-      document.body.appendChild(host);
-      try {
-        new QRCode(host, {
-          text: url,
-          width: 240,
-          height: 240,
-          colorDark: (state.t && state.t.p) || '#123C33',
-          colorLight: '#FFFFFF',
-          correctLevel: (QRCode.CorrectLevel && QRCode.CorrectLevel.M) || 0
-        });
-        const src = host.querySelector('canvas');
-        if (src) {
-          const ctx = canvas.getContext('2d');
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillRect(0, 0, 240, 240);
-          ctx.drawImage(src, 0, 0, 240, 240);
-          canvas.classList.remove('hidden');
-          if (fb) fb.classList.add('hidden');
-        }
-      } catch (e) {
-        if (fb) {
-          fb.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
-          fb.classList.remove('hidden');
-          canvas.classList.add('hidden');
-        }
-      } finally {
-        if (host.parentNode) host.parentNode.removeChild(host);
+    api().renderPremiumQR(canvas, url, {
+      size: 512,
+      displaySize: 240,
+      colorDark: (state.t && state.t.p) || '#123C33'
+    }).then(ok => {
+      if (ok) {
+        canvas.classList.remove('hidden');
+        if (fb) fb.classList.add('hidden');
+      } else if (fb) {
+        fb.src = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&ecc=H&margin=4&data=${encodeURIComponent(url)}`;
+        fb.classList.remove('hidden');
+        canvas.classList.add('hidden');
       }
-    } else if (fb) {
-      fb.src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${encodeURIComponent(url)}`;
-      fb.classList.remove('hidden');
-      canvas.classList.add('hidden');
-    }
+    });
   }
 
   // ══════════════════════════════════════════════════════════════

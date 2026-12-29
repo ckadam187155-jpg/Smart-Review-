@@ -1578,11 +1578,11 @@
       }
     });
 
-    // Download QR
+    // Download QR (High-Res 1024x1024 PNG)
     $('#download-qr-btn').addEventListener('click', async () => {
       const canvas = $('#qr-canvas');
       const fallbackImg = $('#qr-fallback-img');
-      const filename = `${(adminState.n || 'SmartReview').replace(/[^a-zA-Z0-9]/g, '_')}_QR.png`;
+      const filename = `${(adminState.n || 'REVSTIQ').replace(/[^a-zA-Z0-9]/g, '_')}_QR.png`;
 
       const triggerDownload = (href, revoke) => {
         const link = document.createElement('a');
@@ -1593,7 +1593,7 @@
         link.click();
         document.body.removeChild(link);
         if (revoke) setTimeout(() => URL.revokeObjectURL(href), 1500);
-        showToast('QR code downloaded as PNG!');
+        showToast('High-res QR code downloaded as PNG!');
       };
 
       // Case 1: Rendered via API fallback <img>
@@ -1610,23 +1610,31 @@
         return;
       }
 
-      // Case 2: Rendered on <canvas>
-      if (!canvas || canvas.classList.contains('hidden') || canvas.width === 0) {
+      // Case 2: Generate crisp 1024x1024 high-res PNG directly
+      const urlToEncode = ($('#generated-url') && $('#generated-url').value) || buildShareableUrl(adminState);
+      const exportCanvas = document.createElement('canvas');
+      const rendered = await renderPremiumQR(exportCanvas, urlToEncode, {
+        size: 1024,
+        colorDark: (adminState.t && adminState.t.p) || '#123C33'
+      });
+      const sourceCanvas = rendered ? exportCanvas : canvas;
+
+      if (!sourceCanvas || sourceCanvas.width === 0) {
         showToast('Generate a QR code first.', true);
         return;
       }
 
       try {
-        if (canvas.toBlob) {
-          canvas.toBlob((blob) => {
+        if (sourceCanvas.toBlob) {
+          sourceCanvas.toBlob((blob) => {
             if (blob) {
               triggerDownload(URL.createObjectURL(blob), true);
             } else {
-              triggerDownload(canvas.toDataURL('image/png'), false);
+              triggerDownload(sourceCanvas.toDataURL('image/png'), false);
             }
           }, 'image/png');
         } else {
-          triggerDownload(canvas.toDataURL('image/png'), false);
+          triggerDownload(sourceCanvas.toDataURL('image/png'), false);
         }
       } catch (err) {
         console.error('QR download error:', err);
@@ -1635,8 +1643,223 @@
     });
   }
 
+  let cachedRevstiqLogo = null;
+  let cachedRevstiqLogoDataUrl = null;
+
+  function loadRevstiqLogo() {
+    if (cachedRevstiqLogo && cachedRevstiqLogo.complete && cachedRevstiqLogo.naturalWidth > 0) {
+      return Promise.resolve(cachedRevstiqLogo);
+    }
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        cachedRevstiqLogo = img;
+        try {
+          const c = document.createElement('canvas');
+          c.width = img.naturalWidth;
+          c.height = img.naturalHeight;
+          c.getContext('2d').drawImage(img, 0, 0);
+          cachedRevstiqLogoDataUrl = c.toDataURL('image/jpeg', 0.94);
+        } catch (e) { /* ignore */ }
+        resolve(img);
+      };
+      img.onerror = () => resolve(null);
+      img.src = './assets/revstiq-logo.jpg';
+    });
+  }
+
+  function createQrMatrix(url) {
+    if (typeof QRCode === 'undefined' || typeof QRCode.toCanvas === 'function') return null;
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-9999px;top:-9999px;';
+    document.body.appendChild(host);
+    try {
+      const qr = new QRCode(host, {
+        text: url,
+        width: 256,
+        height: 256,
+        colorDark: '#123C33',
+        colorLight: '#FFFFFF',
+        correctLevel: (QRCode.CorrectLevel && QRCode.CorrectLevel.H) || 2
+      });
+      if (qr && qr._oQRCode && typeof qr._oQRCode.getModuleCount === 'function') {
+        return qr._oQRCode;
+      }
+      return null;
+    } catch (e) {
+      console.error('QR matrix error:', e);
+      return null;
+    } finally {
+      if (host.parentNode) host.parentNode.removeChild(host);
+    }
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  async function renderPremiumQR(canvas, url, opts) {
+    if (!canvas || !url) return false;
+    const options = opts || {};
+    const size = options.size || 512;
+    const colorDark = options.colorDark || '#123C33';
+    const quietModules = 4; // Standard 4-module quiet zone for fast scanning
+
+    const matrix = createQrMatrix(url);
+    if (!matrix) return false;
+
+    const count = matrix.getModuleCount();
+    const totalModules = count + quietModules * 2;
+    const modPx = Math.floor(size / totalModules);
+    const actualSize = modPx * totalModules;
+
+    canvas.width = actualSize;
+    canvas.height = actualSize;
+    if (options.displaySize) {
+      canvas.style.width = options.displaySize + 'px';
+      canvas.style.height = options.displaySize + 'px';
+    }
+
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, actualSize, actualSize);
+
+    // Center white badge occupies <= 20% of QR width (safe inside Level H 30% recovery)
+    const qrPixelSpan = count * modPx;
+    const origin = quietModules * modPx;
+    const badgeW = Math.round(qrPixelSpan * 0.21);
+    const badgeH = Math.round(badgeW * 0.68);
+    const badgeX = Math.round((actualSize - badgeW) / 2);
+    const badgeY = Math.round((actualSize - badgeH) / 2);
+
+    ctx.fillStyle = colorDark;
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
+        if (!matrix.isDark(r, c)) continue;
+        const x = origin + c * modPx;
+        const y = origin + r * modPx;
+        // Skip modules covered by the center white quiet-zone badge
+        if (
+          x + modPx > badgeX &&
+          x < badgeX + badgeW &&
+          y + modPx > badgeY &&
+          y < badgeY + badgeH
+        ) {
+          continue;
+        }
+        ctx.fillRect(x, y, modPx, modPx);
+      }
+    }
+
+    // Crisp pure white padding around centered REVSTIQ logo
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#FFFFFF';
+    drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, Math.round(badgeH * 0.16));
+    ctx.fill();
+
+    const logoImg = await loadRevstiqLogo();
+    if (logoImg) {
+      const pad = Math.max(4, Math.round(badgeW * 0.08));
+      const innerW = badgeW - pad * 2;
+      const innerH = badgeH - pad * 2;
+      const innerX = badgeX + pad;
+      const innerY = badgeY + pad;
+
+      // Dark container frame matching uploaded REVSTIQ logo without distortion
+      ctx.fillStyle = '#080909';
+      drawRoundedRect(ctx, innerX, innerY, innerW, innerH, Math.round(innerH * 0.14));
+      ctx.fill();
+
+      ctx.save();
+      drawRoundedRect(ctx, innerX, innerY, innerW, innerH, Math.round(innerH * 0.14));
+      ctx.clip();
+
+      const imgAspect = logoImg.naturalWidth / logoImg.naturalHeight;
+      const boxAspect = innerW / innerH;
+      let drawW = innerW;
+      let drawH = innerH;
+      if (imgAspect > boxAspect) {
+        drawH = innerW / imgAspect;
+      } else {
+        drawW = innerH * imgAspect;
+      }
+      const drawX = innerX + (innerW - drawW) / 2;
+      const drawY = innerY + (innerH - drawH) / 2;
+      ctx.drawImage(logoImg, drawX, drawY, drawW, drawH);
+      ctx.restore();
+    }
+    return true;
+  }
+
+  async function buildQrSvg(url, opts) {
+    const options = opts || {};
+    const size = 1024;
+    const colorDark = options.colorDark || '#123C33';
+    const quietModules = 4;
+
+    const matrix = createQrMatrix(url);
+    if (!matrix) return null;
+
+    await loadRevstiqLogo();
+    const count = matrix.getModuleCount();
+    const totalModules = count + quietModules * 2;
+    const modPx = Math.floor(size / totalModules);
+    const actualSize = modPx * totalModules;
+    const qrPixelSpan = count * modPx;
+    const origin = quietModules * modPx;
+
+    const badgeW = Math.round(qrPixelSpan * 0.21);
+    const badgeH = Math.round(badgeW * 0.68);
+    const badgeX = Math.round((actualSize - badgeW) / 2);
+    const badgeY = Math.round((actualSize - badgeH) / 2);
+    const badgeR = Math.round(badgeH * 0.16);
+
+    const pad = Math.max(4, Math.round(badgeW * 0.08));
+    const innerW = badgeW - pad * 2;
+    const innerH = badgeH - pad * 2;
+    const innerX = badgeX + pad;
+    const innerY = badgeY + pad;
+    const innerR = Math.round(innerH * 0.14);
+
+    const rects = [];
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
+        if (!matrix.isDark(r, c)) continue;
+        const x = origin + c * modPx;
+        const y = origin + r * modPx;
+        if (x + modPx > badgeX && x < badgeX + badgeW && y + modPx > badgeY && y < badgeY + badgeH) {
+          continue;
+        }
+        rects.push(`<rect x="${x}" y="${y}" width="${modPx}" height="${modPx}"/>`);
+      }
+    }
+
+    const logoLayer = cachedRevstiqLogoDataUrl
+      ? `<rect x="${innerX}" y="${innerY}" width="${innerW}" height="${innerH}" rx="${innerR}" fill="#080909"/>
+         <image href="${cachedRevstiqLogoDataUrl}" x="${innerX}" y="${innerY}" width="${innerW}" height="${innerH}" preserveAspectRatio="xMidYMid meet"/>`
+      : '';
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${actualSize}" height="${actualSize}" viewBox="0 0 ${actualSize} ${actualSize}" shape-rendering="crispEdges">
+  <rect width="${actualSize}" height="${actualSize}" fill="#FFFFFF"/>
+  <g fill="${colorDark}">
+    ${rects.join('')}
+  </g>
+  <rect x="${badgeX}" y="${badgeY}" width="${badgeW}" height="${badgeH}" rx="${badgeR}" fill="#FFFFFF"/>
+  ${logoLayer}
+</svg>`;
+  }
+
   function renderQrApiFallback(cleanUrl, canvas, fallbackImg) {
-    const apiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(cleanUrl)}`;
+    const apiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&ecc=H&margin=4&data=${encodeURIComponent(cleanUrl)}`;
     canvas.classList.add('hidden');
     fallbackImg.onload = () => {
       fallbackImg.classList.remove('hidden');
@@ -1730,66 +1953,19 @@
     const canvas = $('#qr-canvas');
     const fallbackImg = $('#qr-fallback-img');
 
-    if (typeof QRCode !== 'undefined') {
-      // Support both qrcodejs (constructor) and node-qrcode (QRCode.toCanvas)
-      if (typeof QRCode.toCanvas === 'function') {
+    renderPremiumQR(canvas, cleanUrl, {
+      size: 512,
+      displaySize: 256,
+      colorDark: (adminState.t && adminState.t.p) || '#123C33'
+    }).then((ok) => {
+      if (ok) {
         fallbackImg.classList.add('hidden');
         canvas.classList.remove('hidden');
-        QRCode.toCanvas(canvas, cleanUrl, {
-          width: 256,
-          margin: 2,
-          errorCorrectionLevel: 'L',
-          color: {
-            dark: adminState.t.p || '#123C33',
-            light: '#FFFFFF'
-          }
-        }, function (error) {
-          if (error) {
-            console.error('QR generation error:', error);
-            renderQrApiFallback(cleanUrl, canvas, fallbackImg);
-          } else {
-            showToast('Client link & QR code generated!');
-          }
-        });
+        showToast('Client link & high-speed QR generated!');
       } else {
-        const tempHost = document.createElement('div');
-        tempHost.style.cssText = 'position:fixed;left:-9999px;top:-9999px;';
-        document.body.appendChild(tempHost);
-        try {
-          new QRCode(tempHost, {
-            text: cleanUrl,
-            width: 256,
-            height: 256,
-            colorDark: adminState.t.p || '#123C33',
-            colorLight: '#FFFFFF',
-            correctLevel: (QRCode.CorrectLevel && QRCode.CorrectLevel.M) || 0
-          });
-
-          const srcCanvas = tempHost.querySelector('canvas');
-          if (srcCanvas) {
-            canvas.width = 256;
-            canvas.height = 256;
-            const ctx = canvas.getContext('2d');
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, 256, 256);
-            ctx.drawImage(srcCanvas, 0, 0, 256, 256);
-            fallbackImg.classList.add('hidden');
-            canvas.classList.remove('hidden');
-            showToast('Client link & QR code generated!');
-          } else {
-            renderQrApiFallback(cleanUrl, canvas, fallbackImg);
-          }
-        } catch (err) {
-          console.error('QRCode constructor error:', err);
-          renderQrApiFallback(cleanUrl, canvas, fallbackImg);
-        } finally {
-          if (tempHost.parentNode) tempHost.parentNode.removeChild(tempHost);
-        }
+        renderQrApiFallback(cleanUrl, canvas, fallbackImg);
       }
-    } else {
-      // Primary & fallback CDNs failed — use QR image API fallback
-      renderQrApiFallback(cleanUrl, canvas, fallbackImg);
-    }
+    });
   }
 
 
@@ -1828,6 +2004,8 @@
     getBusinessInitials: (name) => getBusinessInitials(name),
     getEvents: () => loadStoredArray(EVENTS_STORAGE_KEY),
     getFeedback: () => loadStoredArray(FEEDBACK_STORAGE_KEY),
+    renderPremiumQR: (canvas, url, opts) => renderPremiumQR(canvas, url, opts),
+    buildQrSvg: (url, opts) => buildQrSvg(url, opts),
     clearLocalData: () => {
       try {
         localStorage.removeItem(EVENTS_STORAGE_KEY);
