@@ -425,9 +425,109 @@
   const LAST_COMBO_STORAGE_KEY = 'revstiq_last_feedback_combo_v1';
   const EVENTS_STORAGE_KEY = 'revstiq_events_v1';
   const FEEDBACK_STORAGE_KEY = 'revstiq_feedback_v1';
+  const VISITS_STORAGE_KEY = 'revstiq_visits_v1';
+  const ANON_SESSION_KEY = 'revstiq_anon_sid_v1';
+  const BACKEND_OVERRIDE_KEY = 'revstiq_backend_override_v1';
   let currentSessionSource = 'direct';
   let currentSessionLocation = '';
   let currentSessionFeedbackId = null;
+
+  function getBackendConfig() {
+    const base = window.REVSTIQ_BACKEND_CONFIG || { supabaseUrl: '', supabaseAnonKey: '', tableName: 'revstiq_visits' };
+    try {
+      const raw = localStorage.getItem(BACKEND_OVERRIDE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return Object.assign({}, base, parsed);
+      }
+    } catch (e) { /* ignore */ }
+    return base;
+  }
+
+  function getBusinessId(cfg) {
+    const name = (cfg && cfg.n ? cfg.n : 'revstiq-demo').trim().toLowerCase();
+    return name.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'revstiq-demo';
+  }
+
+  function getAnonSessionId() {
+    try {
+      let sid = localStorage.getItem(ANON_SESSION_KEY);
+      if (!sid) {
+        sid = 'anon_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        localStorage.setItem(ANON_SESSION_KEY, sid);
+      }
+      return sid;
+    } catch (e) {
+      return 'anon_' + Math.random().toString(36).slice(2, 10);
+    }
+  }
+
+  function getDeviceCategory() {
+    const ua = navigator.userAgent || '';
+    if (/ipad|tablet|playbook|silk|(android(?!.*mobi))/i.test(ua)) return 'Tablet';
+    if (/mobi|iphone|ipod|android|blackberry|opera mini|iemobile/i.test(ua)) return 'Mobile';
+    return 'Desktop';
+  }
+
+  function getBrowserCategory() {
+    const ua = navigator.userAgent || '';
+    if (/edg\//i.test(ua)) return 'Edge';
+    if (/opr\//i.test(ua) || /opera/i.test(ua)) return 'Opera';
+    if (/chrome|crios/i.test(ua)) return 'Chrome';
+    if (/firefox|fxios/i.test(ua)) return 'Firefox';
+    if (/safari/i.test(ua)) return 'Safari';
+    return 'Other';
+  }
+
+  function recordVisit(cfg) {
+    const bizId = getBusinessId(cfg);
+    const dedupKey = `revstiq_vdedup_${bizId}_${currentSessionSource}_${currentSessionLocation || 'main'}`;
+    try {
+      const lastTs = parseInt(sessionStorage.getItem(dedupKey) || '0', 10);
+      // Prevent accidental duplicate visit recording on rapid page refreshes (15 min cooldown)
+      if (lastTs && (Date.now() - lastTs) < 15 * 60 * 1000) {
+        return;
+      }
+      sessionStorage.setItem(dedupKey, String(Date.now()));
+    } catch (e) { /* ignore sessionStorage unavailable */ }
+
+    const visit = {
+      visit_id: 'VIS-' + Math.random().toString(36).slice(2, 6).toUpperCase() + Date.now().toString(36).slice(-4).toUpperCase(),
+      business_id: bizId,
+      business_name: (cfg && cfg.n) || 'REVSTIQ Demo',
+      visited_at: new Date().toISOString(),
+      source: currentSessionSource,
+      location_tag: currentSessionLocation || '',
+      page_visited: 'Feedback Page',
+      device_category: getDeviceCategory(),
+      browser_category: getBrowserCategory(),
+      anon_session_id: getAnonSessionId()
+    };
+
+    // Always store locally as offline cache
+    const localVisits = loadStoredArray(VISITS_STORAGE_KEY);
+    localVisits.unshift(visit);
+    saveStoredArray(VISITS_STORAGE_KEY, localVisits, 1000);
+
+    // Persist to Supabase backend database if configured (never breaks customer flow)
+    const backend = getBackendConfig();
+    if (backend && backend.supabaseUrl && backend.supabaseAnonKey) {
+      const endpoint = backend.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/' + (backend.tableName || 'revstiq_visits');
+      try {
+        fetch(endpoint, {
+          method: 'POST',
+          keepalive: true,
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': backend.supabaseAnonKey,
+            'Authorization': 'Bearer ' + backend.supabaseAnonKey,
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify(visit)
+        }).catch(() => { /* swallow network errors so customer page never breaks */ });
+      } catch (e) { /* ignore */ }
+    }
+  }
 
   function loadStoredArray(key) {
     try {
@@ -676,6 +776,7 @@
     selectedNegativeTags.clear();
     pickSessionFeedbackOptions();
     trackEvent('page_visit');
+    recordVisit(cfg);
 
     renderStars();
     renderHighlights();
@@ -2004,12 +2105,53 @@
     getBusinessInitials: (name) => getBusinessInitials(name),
     getEvents: () => loadStoredArray(EVENTS_STORAGE_KEY),
     getFeedback: () => loadStoredArray(FEEDBACK_STORAGE_KEY),
+    getVisits: (bizId) => {
+      const all = loadStoredArray(VISITS_STORAGE_KEY);
+      if (!bizId) return all;
+      return all.filter(v => v.business_id === bizId);
+    },
+    getBusinessId: (cfg) => getBusinessId(cfg || adminState),
+    getBackendConfig: () => getBackendConfig(),
+    saveBackendConfig: (next) => {
+      try {
+        localStorage.setItem(BACKEND_OVERRIDE_KEY, JSON.stringify({
+          supabaseUrl: (next.supabaseUrl || '').trim(),
+          supabaseAnonKey: (next.supabaseAnonKey || '').trim(),
+          tableName: (next.tableName || 'revstiq_visits').trim() || 'revstiq_visits'
+        }));
+        return true;
+      } catch (e) { return false; }
+    },
+    fetchVisitsFromBackend: async (bizId) => {
+      const backend = getBackendConfig();
+      const localRows = loadStoredArray(VISITS_STORAGE_KEY).filter(v => !bizId || v.business_id === bizId);
+      if (!backend || !backend.supabaseUrl || !backend.supabaseAnonKey) {
+        return { ok: true, mode: 'local', rows: localRows };
+      }
+      const base = backend.supabaseUrl.replace(/\/+$/, '') + '/rest/v1/' + (backend.tableName || 'revstiq_visits');
+      const filter = bizId ? `&business_id=eq.${encodeURIComponent(bizId)}` : '';
+      const url = `${base}?select=*&order=visited_at.desc&limit=500${filter}`;
+      try {
+        const resp = await fetch(url, {
+          headers: {
+            'apikey': backend.supabaseAnonKey,
+            'Authorization': 'Bearer ' + backend.supabaseAnonKey
+          }
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const remoteRows = await resp.json();
+        return { ok: true, mode: 'supabase', rows: Array.isArray(remoteRows) ? remoteRows : [] };
+      } catch (err) {
+        return { ok: false, mode: 'local', rows: localRows, error: err.message || 'Database fetch failed' };
+      }
+    },
     renderPremiumQR: (canvas, url, opts) => renderPremiumQR(canvas, url, opts),
     buildQrSvg: (url, opts) => buildQrSvg(url, opts),
     clearLocalData: () => {
       try {
         localStorage.removeItem(EVENTS_STORAGE_KEY);
         localStorage.removeItem(FEEDBACK_STORAGE_KEY);
+        localStorage.removeItem(VISITS_STORAGE_KEY);
       } catch (e) { /* ignore */ }
     },
     lockAdmin: () => {

@@ -12,6 +12,7 @@
   let activeTab = 'overview';
   let overviewRangeDays = 7;
   let feedbackFilters = { range: 'all', rating: 'all', sentiment: 'all', source: 'all', query: '' };
+  let trafficFilters = { range: 'all', from: '', to: '', source: 'all', trendDays: 7 };
   let activeQrLocation = 'default';
 
   function api() {
@@ -706,6 +707,10 @@
           }
         </div>
       </div>
+
+      <div id="traffic-visits-section" class="dash-card" style="margin-top: 18px;">
+        <div class="dash-loading-state">Loading Traffic &amp; Visits analytics...</div>
+      </div>
     `;
 
     $('#export-analytics-btn').addEventListener('click', () => {
@@ -722,6 +727,282 @@
       downloadBlobFile('revstiq_analytics_report.csv', report, 'text/csv;charset=utf-8');
       api().showToast('Analytics report exported!');
     });
+
+    loadAndRenderTrafficSection();
+  }
+
+  function buildTrafficTrendSvg(visits, days) {
+    const now = new Date();
+    const buckets = [];
+    for (let i = days - 1; i >= 0; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const label = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      buckets.push({ key, label, count: 0 });
+    }
+    const map = new Map(buckets.map(b => [b.key, b]));
+    visits.forEach(v => {
+      const dt = new Date(v.visited_at);
+      if (isNaN(dt.getTime())) return;
+      const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      if (map.has(key)) map.get(key).count++;
+    });
+
+    const max = Math.max(1, ...buckets.map(b => b.count));
+    const w = 560;
+    const h = 150;
+    const padX = 16;
+    const padY = 18;
+    const innerW = w - padX * 2;
+    const innerH = h - padY * 2;
+    const barW = Math.max(4, Math.floor((innerW / buckets.length) * 0.62));
+    const step = innerW / buckets.length;
+
+    const bars = buckets.map((b, idx) => {
+      const bh = Math.round((b.count / max) * innerH);
+      const x = Math.round(padX + idx * step + (step - barW) / 2);
+      const y = padY + innerH - bh;
+      return `<g>
+        <title>${escapeHtml(b.label)}: ${b.count} visit${b.count === 1 ? '' : 's'}</title>
+        <rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2, bh)}" rx="3" fill="${b.count > 0 ? '#123C33' : '#E5E0D5'}"></rect>
+      </g>`;
+    }).join('');
+
+    const firstLabel = buckets[0] ? buckets[0].label : '';
+    const lastLabel = buckets[buckets.length - 1] ? buckets[buckets.length - 1].label : '';
+
+    return `
+      <svg viewBox="0 0 ${w} ${h}" class="dash-svg-chart" role="img" aria-label="Traffic visit trend">
+        <line x1="${padX}" y1="${padY + innerH}" x2="${w - padX}" y2="${padY + innerH}" stroke="#E5E0D5" stroke-width="1"></line>
+        ${bars}
+      </svg>
+      <div class="dash-chart-axis">
+        <span>${escapeHtml(firstLabel)}</span>
+        <span>Peak: ${max} visit${max === 1 ? '' : 's'}/day</span>
+        <span>${escapeHtml(lastLabel)}</span>
+      </div>
+    `;
+  }
+
+  async function loadAndRenderTrafficSection() {
+    const box = $('#traffic-visits-section');
+    if (!box || !api()) return;
+
+    box.innerHTML = `<div class="dash-loading-state">Loading Traffic &amp; Visits analytics...</div>`;
+    const bizId = api().getBusinessId(api().getState() || {});
+    const res = await api().fetchVisitsFromBackend(bizId);
+
+    const liveBox = $('#traffic-visits-section');
+    if (!liveBox) return;
+
+    const rows = Array.isArray(res && res.rows) ? res.rows : [];
+    const modeLabel = res && res.mode === 'supabase' ? 'Cloud Database (Supabase)' : 'Local Browser Fallback';
+
+    const now = Date.now();
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    const todayTs = startOfToday.getTime();
+    const weekAgoTs = now - 7 * 86400000;
+    const monthAgoTs = now - 30 * 86400000;
+
+    const totalVisits = rows.length;
+    const qrCount = rows.filter(r => r.source === 'qr').length;
+    const nfcCount = rows.filter(r => r.source === 'nfc').length;
+    const directCount = rows.filter(r => r.source !== 'qr' && r.source !== 'nfc').length;
+
+    const uniqueSessions = new Set(rows.map(r => r.anon_session_id).filter(Boolean));
+    const uniqueVisitors = uniqueSessions.size;
+    const repeatVisits = Math.max(0, totalVisits - uniqueVisitors);
+
+    let todayVisits = 0;
+    let weeklyVisits = 0;
+    let monthlyVisits = 0;
+    rows.forEach(r => {
+      const t = new Date(r.visited_at).getTime();
+      if (isNaN(t)) return;
+      if (t >= todayTs) todayVisits++;
+      if (t >= weekAgoTs) weeklyVisits++;
+      if (t >= monthAgoTs) monthlyVisits++;
+    });
+
+    const pct = (num, den) => den > 0 ? `${Math.round((num / den) * 100)}%` : '0%';
+    const srcLabel = (s) => s === 'qr' ? 'QR' : (s === 'nfc' ? 'NFC' : 'Direct Link');
+
+    const filteredRows = rows.filter(r => {
+      if (trafficFilters.source !== 'all' && (r.source || 'direct') !== trafficFilters.source) return false;
+      const t = new Date(r.visited_at).getTime();
+      if (trafficFilters.range === 'today' && (isNaN(t) || t < todayTs)) return false;
+      if (trafficFilters.range === '7d' && (isNaN(t) || t < weekAgoTs)) return false;
+      if (trafficFilters.range === '30d' && (isNaN(t) || t < monthAgoTs)) return false;
+      if (trafficFilters.range === 'custom') {
+        if (trafficFilters.from) {
+          const fromTs = new Date(`${trafficFilters.from}T00:00:00`).getTime();
+          if (!isNaN(fromTs) && (isNaN(t) || t < fromTs)) return false;
+        }
+        if (trafficFilters.to) {
+          const toTs = new Date(`${trafficFilters.to}T23:59:59`).getTime();
+          if (!isNaN(toTs) && (isNaN(t) || t > toTs)) return false;
+        }
+      }
+      return true;
+    });
+
+    const renderContent = () => {
+      const errorHtml = res && !res.ok && res.error
+        ? `<div class="dash-error-banner">Backend sync warning: ${escapeHtml(res.error)} Showing locally cached visits if available.</div>`
+        : '';
+
+      const trendSvg = buildTrafficTrendSvg(rows, trafficFilters.trendDays || 7);
+
+      liveBox.innerHTML = `
+        <div class="dash-card-head">
+          <div>
+            <h2 class="dash-card-title" style="margin:0;">Traffic &amp; Visits</h2>
+            <p class="dash-subtitle" style="margin:4px 0 0;">Anonymous visit tracking across QR, NFC, and Direct Link &middot; <strong>${escapeHtml(modeLabel)}</strong></p>
+          </div>
+          <div class="dash-range-pills" role="group" aria-label="Trend window">
+            <button type="button" class="dash-pill ${trafficFilters.trendDays === 7 ? 'is-active' : ''}" data-traffic-trend="7">Weekly (7d)</button>
+            <button type="button" class="dash-pill ${trafficFilters.trendDays === 30 ? 'is-active' : ''}" data-traffic-trend="30">Monthly (30d)</button>
+          </div>
+        </div>
+
+        ${errorHtml}
+
+        <div class="dash-kpi-grid" style="margin-top:14px;">
+          <div class="dash-kpi-card"><div class="dash-kpi-label">Total Visits</div><div class="dash-kpi-value">${totalVisits}</div></div>
+          <div class="dash-kpi-card"><div class="dash-kpi-label">QR Visits</div><div class="dash-kpi-value">${qrCount}</div><div class="dash-kpi-sub">${pct(qrCount, totalVisits)} of traffic</div></div>
+          <div class="dash-kpi-card"><div class="dash-kpi-label">NFC Visits</div><div class="dash-kpi-value">${nfcCount}</div><div class="dash-kpi-sub">${pct(nfcCount, totalVisits)} of traffic</div></div>
+          <div class="dash-kpi-card"><div class="dash-kpi-label">Direct Link Visits</div><div class="dash-kpi-value">${directCount}</div><div class="dash-kpi-sub">${pct(directCount, totalVisits)} of traffic</div></div>
+          <div class="dash-kpi-card"><div class="dash-kpi-label">Unique Visitors</div><div class="dash-kpi-value">${uniqueVisitors}</div><div class="dash-kpi-sub">Anonymous sessions</div></div>
+          <div class="dash-kpi-card"><div class="dash-kpi-label">Repeat Visits</div><div class="dash-kpi-value">${repeatVisits}</div><div class="dash-kpi-sub">Returning sessions</div></div>
+          <div class="dash-kpi-card"><div class="dash-kpi-label">Today's Visits</div><div class="dash-kpi-value">${todayVisits}</div></div>
+          <div class="dash-kpi-card"><div class="dash-kpi-label">Last 7 Days</div><div class="dash-kpi-value">${weeklyVisits}</div></div>
+          <div class="dash-kpi-card"><div class="dash-kpi-label">Last 30 Days</div><div class="dash-kpi-value">${monthlyVisits}</div></div>
+        </div>
+
+        <div class="dash-two-col" style="margin-top:16px;">
+          <div class="dash-card" style="box-shadow:none;">
+            <h3 class="dash-card-title">${trafficFilters.trendDays === 30 ? 'Monthly' : 'Weekly'} Visit Trend</h3>
+            ${trendSvg}
+          </div>
+          <div class="dash-card" style="box-shadow:none;">
+            <h3 class="dash-card-title">QR vs NFC vs Direct Link</h3>
+            <div class="dash-source-bars">
+              <div class="dash-progress-row">
+                <span>QR Code (${qrCount})</span>
+                <div class="dash-progress-track"><div class="dash-progress-fill" style="width:${pct(qrCount, totalVisits)}"></div></div>
+                <strong>${pct(qrCount, totalVisits)}</strong>
+              </div>
+              <div class="dash-progress-row">
+                <span>NFC Tag (${nfcCount})</span>
+                <div class="dash-progress-track"><div class="dash-progress-fill dash-fill-gold" style="width:${pct(nfcCount, totalVisits)}"></div></div>
+                <strong>${pct(nfcCount, totalVisits)}</strong>
+              </div>
+              <div class="dash-progress-row">
+                <span>Direct Link (${directCount})</span>
+                <div class="dash-progress-track"><div class="dash-progress-fill" style="width:${pct(directCount, totalVisits)};opacity:0.6;"></div></div>
+                <strong>${pct(directCount, totalVisits)}</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:18px;">
+          <div class="dash-card-head" style="margin-bottom:10px;">
+            <h3 class="dash-card-title" style="margin:0;">Recent Activity Table</h3>
+            <span class="dash-subtitle" style="margin:0;">Showing ${filteredRows.length} of ${totalVisits} visits</span>
+          </div>
+
+          <div class="dash-traffic-filters">
+            <select id="tr-filter-range" aria-label="Filter visits by date range">
+              <option value="all" ${trafficFilters.range === 'all' ? 'selected' : ''}>All Time</option>
+              <option value="today" ${trafficFilters.range === 'today' ? 'selected' : ''}>Today</option>
+              <option value="7d" ${trafficFilters.range === '7d' ? 'selected' : ''}>Last 7 days</option>
+              <option value="30d" ${trafficFilters.range === '30d' ? 'selected' : ''}>Last 30 days</option>
+              <option value="custom" ${trafficFilters.range === 'custom' ? 'selected' : ''}>Custom date range</option>
+            </select>
+            ${trafficFilters.range === 'custom' ? `
+              <input type="date" id="tr-filter-from" value="${escapeHtml(trafficFilters.from)}" aria-label="From date">
+              <input type="date" id="tr-filter-to" value="${escapeHtml(trafficFilters.to)}" aria-label="To date">
+            ` : ''}
+            <select id="tr-filter-source" aria-label="Filter visits by source">
+              <option value="all" ${trafficFilters.source === 'all' ? 'selected' : ''}>All Sources</option>
+              <option value="qr" ${trafficFilters.source === 'qr' ? 'selected' : ''}>QR</option>
+              <option value="nfc" ${trafficFilters.source === 'nfc' ? 'selected' : ''}>NFC</option>
+              <option value="direct" ${trafficFilters.source === 'direct' ? 'selected' : ''}>Direct Link</option>
+            </select>
+            <button type="button" id="tr-refresh-btn" class="btn-outline" style="padding:8px 12px;font-size:0.82rem;">Refresh</button>
+          </div>
+
+          ${filteredRows.length === 0
+            ? `<div class="dash-empty-state">No visits recorded for the selected filters yet. Open your QR, NFC, or Direct link to record a visit.</div>`
+            : `<div class="dash-table-wrap">
+                <table class="dash-table">
+                  <thead>
+                    <tr>
+                      <th>Visit ID</th>
+                      <th>Date &amp; Time</th>
+                      <th>Source</th>
+                      <th>Device</th>
+                      <th>Page</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${filteredRows.slice(0, 50).map(r => {
+                      const dtStr = r.visited_at ? new Date(r.visited_at).toLocaleString() : '—';
+                      return `
+                        <tr>
+                          <td><code>${escapeHtml(r.visit_id || '—')}</code></td>
+                          <td>${escapeHtml(dtStr)}</td>
+                          <td><span class="dash-badge dash-badge-src">${escapeHtml(srcLabel(r.source))}</span></td>
+                          <td>${escapeHtml(r.device_category || 'Desktop')}${r.browser_category ? ` · ${escapeHtml(r.browser_category)}` : ''}</td>
+                          <td>${escapeHtml(r.page_visited || 'Feedback Page')}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>`
+          }
+        </div>
+      `;
+
+      $$('[data-traffic-trend]', liveBox).forEach(btn => {
+        btn.addEventListener('click', () => {
+          trafficFilters.trendDays = Number(btn.dataset.trafficTrend) || 7;
+          loadAndRenderTrafficSection();
+        });
+      });
+
+      const rangeEl = $('#tr-filter-range', liveBox);
+      if (rangeEl) rangeEl.addEventListener('change', () => {
+        trafficFilters.range = rangeEl.value;
+        loadAndRenderTrafficSection();
+      });
+
+      const fromEl = $('#tr-filter-from', liveBox);
+      if (fromEl) fromEl.addEventListener('change', () => {
+        trafficFilters.from = fromEl.value;
+        loadAndRenderTrafficSection();
+      });
+
+      const toEl = $('#tr-filter-to', liveBox);
+      if (toEl) toEl.addEventListener('change', () => {
+        trafficFilters.to = toEl.value;
+        loadAndRenderTrafficSection();
+      });
+
+      const srcEl = $('#tr-filter-source', liveBox);
+      if (srcEl) srcEl.addEventListener('change', () => {
+        trafficFilters.source = srcEl.value;
+        loadAndRenderTrafficSection();
+      });
+
+      const refEl = $('#tr-refresh-btn', liveBox);
+      if (refEl) refEl.addEventListener('click', () => loadAndRenderTrafficSection());
+    };
+
+    renderContent();
   }
 
   // ══════════════════════════════════════════════════════════════
@@ -1002,6 +1283,32 @@
         </div>
 
         <div class="dash-card">
+          <h2 class="dash-card-title">Backend Database (Supabase)</h2>
+          <p class="dash-subtitle" style="margin:0 0 12px;">Connect Supabase to store QR, NFC, and Direct Link visits persistently across all customer devices. Leave blank to use local browser fallback.</p>
+          <div class="field-group">
+            <label for="set-sb-url">Supabase Project URL</label>
+            <input type="url" id="set-sb-url" value="${escapeHtml((api().getBackendConfig() || {}).supabaseUrl || '')}" placeholder="https://your-project.supabase.co">
+          </div>
+          <div class="field-group">
+            <label for="set-sb-key">Supabase Anon Public Key</label>
+            <input type="password" id="set-sb-key" value="${escapeHtml((api().getBackendConfig() || {}).supabaseAnonKey || '')}" placeholder="eyJhbGciOi...">
+          </div>
+          <div class="field-group">
+            <label for="set-sb-table">Visits Table Name</label>
+            <input type="text" id="set-sb-table" value="${escapeHtml((api().getBackendConfig() || {}).tableName || 'revstiq_visits')}" placeholder="revstiq_visits">
+          </div>
+          <div class="dash-quick-actions">
+            <button type="button" id="set-sb-save" class="btn-primary dash-action-btn">Save Backend Config</button>
+            <button type="button" id="set-sb-test" class="btn-outline dash-action-btn">Test Connection</button>
+          </div>
+          <div id="set-sb-status" class="dash-subtitle" style="margin-top:10px;">
+            ${(api().getBackendConfig() || {}).supabaseUrl && (api().getBackendConfig() || {}).supabaseAnonKey
+              ? 'Status: <strong>Configured (Cloud Supabase)</strong>'
+              : 'Status: <strong>Not configured (Using local browser fallback)</strong>'}
+          </div>
+        </div>
+
+        <div class="dash-card">
           <h2 class="dash-card-title">Data Management &amp; Support</h2>
           <div class="dash-quick-actions">
             <button type="button" id="set-dl-feedback" class="btn-outline dash-action-btn">Download Feedback Data (CSV)</button>
@@ -1072,6 +1379,43 @@
         api().showToast('Local analytics and feedback cleared.');
       }
     });
+
+    const saveSbBtn = $('#set-sb-save');
+    if (saveSbBtn) {
+      saveSbBtn.addEventListener('click', () => {
+        const supabaseUrl = ($('#set-sb-url').value || '').trim().replace(/\/+$/, '');
+        const supabaseAnonKey = ($('#set-sb-key').value || '').trim();
+        const tableName = ($('#set-sb-table').value || '').trim() || 'revstiq_visits';
+        api().saveBackendConfig({ supabaseUrl, supabaseAnonKey, tableName });
+        const st = $('#set-sb-status');
+        if (st) {
+          st.innerHTML = supabaseUrl && supabaseAnonKey
+            ? 'Status: <strong>Configured (Cloud Supabase)</strong>'
+            : 'Status: <strong>Not configured (Using local browser fallback)</strong>';
+        }
+        api().showToast('Backend database configuration saved.');
+      });
+    }
+
+    const testSbBtn = $('#set-sb-test');
+    if (testSbBtn) {
+      testSbBtn.addEventListener('click', async () => {
+        const st = $('#set-sb-status');
+        if (st) st.textContent = 'Testing connection...';
+        const bizId = api().getBusinessId(api().getState() || {});
+        const res = await api().fetchVisitsFromBackend(bizId);
+        if (res && res.ok && res.mode === 'supabase') {
+          if (st) st.innerHTML = `Status: <strong>Connected! (${res.rows.length} visit records found)</strong>`;
+          api().showToast('Supabase connection successful!');
+        } else if (res && res.mode === 'local') {
+          if (st) st.innerHTML = 'Status: <strong>Using local fallback (enter Supabase URL &amp; Key first)</strong>';
+          api().showToast('Save Supabase URL and Anon Key to test cloud DB.', true);
+        } else {
+          if (st) st.innerHTML = `Status: <strong>Error — ${escapeHtml((res && res.error) || 'Connection failed')}</strong>`;
+          api().showToast('Supabase connection failed.', true);
+        }
+      });
+    }
   }
 
   // ══════════════════════════════════════════════════════════════

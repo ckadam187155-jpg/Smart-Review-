@@ -2741,6 +2741,34 @@ body {
   margin-top: 8px;
 }
 
+.dash-traffic-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dash-loading-state {
+  padding: 18px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--on-surface-muted);
+  background: #FAF6EE;
+  border-radius: 12px;
+}
+
+.dash-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  color: #991B1B;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
 .btn-primary.is-highlighted {
   border: 1.5px solid rgba(212, 175, 55, 0.85);
   box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.2), 0 8px 22px rgba(212, 175, 55, 0.25);
