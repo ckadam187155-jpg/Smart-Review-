@@ -31,7 +31,7 @@
     a: 'Surat, Gujarat',
     g: '',
     w: '',
-    l: './assets/urban-table-logo.svg',
+    l: './assets/revstiq-logo.jpg',
     ci: './assets/urban-table-interior.jpg',
     isDemo: true,
     t: { p: '#123C33', s: '#C8A24E', b: '#FAF6EE', bt: '#123C33' },
@@ -661,7 +661,7 @@
       logoImg.classList.add('hidden');
       logoFallback.classList.remove('hidden');
     }
-    logoWrap.style.backgroundColor = cfg.t.p;
+    logoWrap.style.backgroundColor = cfg.l && cfg.l.includes('revstiq-logo') ? '#080909' : cfg.t.p;
     logoWrap.style.borderColor = cfg.t.s;
     logoWrap.style.color = cfg.t.s;
 
