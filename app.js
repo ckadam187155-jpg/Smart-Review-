@@ -21,8 +21,8 @@
     }
   }
 
-  // ── ImgBB API Key (get a free key at https://api.imgbb.com/ to auto-host uploaded photos) ──
-  const IMGBB_API_KEY = "42775f8ccb2d52cf750218245eb2e595";
+  // ── ImgBB API Key (do NOT hardcode live API keys in public frontend repositories) ──
+  const IMGBB_API_KEY = '';
 
   // ── Default Demo Config ──
   const DEFAULT_CONFIG = {
