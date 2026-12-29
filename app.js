@@ -27,12 +27,13 @@
   // ── Default Demo Config ──
   const DEFAULT_CONFIG = {
     cat: 'restaurant',
-    n: 'Bistro Meridian',
-    a: '412 Oakridge Ave · Portland',
+    n: 'The Urban Table',
+    a: 'Surat, Gujarat',
     g: '',
     w: '',
-    l: '',
-    ci: '',
+    l: './assets/urban-table-logo.svg',
+    ci: './assets/urban-table-interior.jpg',
+    isDemo: true,
     t: { p: '#123C33', s: '#C8A24E', b: '#FAF6EE', bt: '#123C33' },
     th: 4,
     pt: [
@@ -181,6 +182,7 @@
   function looksLikeImageUrl(url) {
     if (!url) return false;
     if (url.startsWith('data:image/')) return true;
+    if (url.startsWith('./assets/') || url.startsWith('assets/')) return true;
     const lower = url.toLowerCase();
     if (lower.startsWith('data:image/')) return true;
     if (lower.includes('maps.app.goo.gl') || lower.includes('goo.gl/maps') || lower.includes('google.com/maps')) return false;
@@ -275,6 +277,57 @@
     }
   }
 
+  function seedDemoSampleFeedbackIfEmpty() {
+    const existing = loadStoredArray(FEEDBACK_STORAGE_KEY);
+    if (existing.length > 0) return;
+    const now = Date.now();
+    const samples = [
+      {
+        id: 'DEMO-01',
+        biz: 'The Urban Table',
+        cat: 'restaurant',
+        rating: 5,
+        positives: ['Loved the atmosphere.'],
+        negatives: [],
+        comment: 'Illustrative sample: Warm ambience and attentive service.',
+        src: 'qr',
+        loc: 'table-1',
+        channel: 'google',
+        status: 'Illustrative Sample',
+        ts: new Date(now - 3600000 * 5).toISOString()
+      },
+      {
+        id: 'DEMO-02',
+        biz: 'The Urban Table',
+        cat: 'restaurant',
+        rating: 4,
+        positives: ['Great experience!'],
+        negatives: [],
+        comment: 'Illustrative sample: Quick service during lunch.',
+        src: 'nfc',
+        loc: 'counter',
+        channel: 'google',
+        status: 'Illustrative Sample',
+        ts: new Date(now - 3600000 * 28).toISOString()
+      },
+      {
+        id: 'DEMO-03',
+        biz: 'The Urban Table',
+        cat: 'restaurant',
+        rating: 3,
+        positives: [],
+        negatives: ['Had to wait longer than expected.'],
+        comment: 'Illustrative sample: Weekend rush wait time.',
+        src: 'qr',
+        loc: 'reception',
+        channel: 'whatsapp',
+        status: 'Illustrative Sample',
+        ts: new Date(now - 3600000 * 52).toISOString()
+      }
+    ];
+    saveStoredArray(FEEDBACK_STORAGE_KEY, samples, 500);
+  }
+
   function showUnlockedAdmin() {
     const gate = $('#admin-login-gate');
     const panel = $('#admin-panel-content');
@@ -287,6 +340,7 @@
       panel.style.display = '';
     }
     if (!adminInitialized) {
+      seedDemoSampleFeedbackIfEmpty();
       initAdmin();
       adminInitialized = true;
     }
@@ -519,7 +573,7 @@
 
     // 3. Default demo
     const demo = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
-    demo.ci = 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80';
+    demo.isDemo = true;
     return demo;
   }
 
@@ -538,6 +592,10 @@
     applyTheme(cfg.t);
 
     $('#business-name').textContent = cfg.n || 'Smart Review';
+    const demoBadge = $('#demo-business-badge');
+    if (demoBadge) {
+      demoBadge.classList.toggle('hidden', !cfg.isDemo);
+    }
     const addressRow = $('#business-address-row');
     const addressEl = $('#business-address');
     const addr = (cfg.a || '').trim();
@@ -1126,7 +1184,7 @@
 
   function renderPresetButtons() {
     const labels = {
-      restaurant: 'Hotel / Restaurant',
+      restaurant: 'Restaurant & Cafe',
       cafe: 'Cafe / Bakery',
       gym: 'Gym / Fitness',
       salon: 'Salon / Spa'
@@ -1168,8 +1226,8 @@
     $('#admin-address').value = s.a;
     $('#admin-google-url').value = s.g;
     $('#admin-whatsapp').value = s.w || '';
-    $('#admin-logo-url').value = s.l && !s.l.startsWith('data:') ? s.l : '';
-    $('#admin-cover-url').value = s.ci && !s.ci.startsWith('data:') ? s.ci : '';
+    $('#admin-logo-url').value = s.l && !s.l.startsWith('data:') && !s.l.startsWith('./assets/') ? s.l : '';
+    $('#admin-cover-url').value = s.ci && !s.ci.startsWith('data:') && !s.ci.startsWith('./assets/') ? s.ci : '';
     if ($('#logo-upload-status')) $('#logo-upload-status').textContent = '';
     if ($('#cover-upload-status')) $('#cover-upload-status').textContent = '';
     $('#admin-color-primary').value = s.t.p;

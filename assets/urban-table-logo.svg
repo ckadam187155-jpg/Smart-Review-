@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+  <rect width="160" height="160" rx="32" fill="#123C33"/>
+  <rect x="10" y="10" width="140" height="140" rx="24" fill="none" stroke="#C8A24E" stroke-width="2" stroke-opacity="0.7"/>
+  <!-- Minimalist Fork & Cloche / Table Monogram -->
+  <path d="M44 100c0-20 16-36 36-36s36 16 36 36" fill="none" stroke="#C8A24E" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="80" cy="56" r="4.5" fill="#C8A24E"/>
+  <line x1="36" y1="100" x2="124" y2="100" stroke="#FAF6EE" stroke-width="4.5" stroke-linecap="round"/>
+  <text x="80" y="126" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-size="16" font-weight="800" letter-spacing="3" fill="#FAF6EE">UT</text>
+</svg>

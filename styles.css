@@ -219,6 +219,28 @@ body {
   min-width: 0;
 }
 
+.business-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: #F7F2E7;
+  color: #123C33;
+  border: 1px solid #C8A24E;
+  flex-shrink: 0;
+}
+
 .business-name {
   font-size: 24px;
   font-weight: 800;
@@ -1957,7 +1979,29 @@ body {
     padding: 14px 20px;
   }
 
-  .business-name {
+  .business-name-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: #F7F2E7;
+  color: #123C33;
+  border: 1px solid #C8A24E;
+  flex-shrink: 0;
+}
+
+.business-name {
     font-size: 24px;
     line-height: 1.14;
     letter-spacing: -0.02em;
