@@ -182,24 +182,13 @@
     const happyCount = currFb.filter(f => f.rating >= 4).length;
     const issuesCount = currFb.filter(f => f.rating > 0 && f.rating <= 3).length;
 
-    const ratedFb = currFb.filter(f => f.rating > 0);
-    const avgRating = ratedFb.length ? (ratedFb.reduce((s, f) => s + f.rating, 0) / ratedFb.length).toFixed(1) : '—';
-
     const kpis = [
-      { label: 'Total Visits', val: totalVisits, sub: `Last ${overviewRangeDays} days (QR, NFC & Link)`, icon: 'groups', dir: 'flat' },
-      { label: 'Average Rating', val: avgRating === '—' ? '—' : `${avgRating} ★`, sub: ratedFb.length ? `From ${ratedFb.length} customer rating(s)` : 'No ratings yet', icon: 'star', dir: 'flat' },
+      { label: 'Total Visits', val: totalVisits, sub: 'Customers who scanned or opened link', icon: 'groups', dir: 'flat' },
       { label: 'Happy Customers (4–5 ★)', val: happyCount, sub: 'Great experiences', icon: 'sentiment_satisfied', dir: 'up' },
-      { label: 'Needs Attention (1–3 ★)', val: issuesCount, sub: 'Issues to review', icon: 'report_problem', dir: issuesCount > 0 ? 'down' : 'flat' }
+      { label: 'Issues Reported (1–3 ★)', val: issuesCount, sub: 'Needs your attention', icon: 'report_problem', dir: issuesCount > 0 ? 'down' : 'flat' }
     ];
 
     const latest5 = feedback.slice(0, 5);
-    const activityChart = buildActivitySvg(events, overviewRangeDays);
-
-    let summaryText = 'No visits yet. Share your table QR code or review link to start seeing customer feedback here.';
-    if (totalVisits > 0 || feedback.length > 0) {
-      summaryText = `In the last ${overviewRangeDays} days, ${totalVisits} customer(s) opened your page and ${currFb.length} left feedback.` +
-        (issuesCount > 0 ? ` ${issuesCount} customer(s) reported an issue you can check above.` : ' No issues reported!');
-    }
 
     root.innerHTML = `
       <div class="dash-page-header">
@@ -207,7 +196,7 @@
           <div class="dash-welcome-logo">${logoHtml}</div>
           <div>
             <h1 class="dash-title">${escapeHtml(state.n || 'My Restaurant')}</h1>
-            <p class="dash-subtitle">${escapeHtml(todayStr)} · Simple Manager Summary</p>
+            <p class="dash-subtitle">${escapeHtml(todayStr)}</p>
           </div>
         </div>
         <button type="button" class="btn-primary dash-sm-btn" data-qa="live-preview">
@@ -229,52 +218,43 @@
         `).join('')}
       </div>
 
-      <div class="dash-card">
-        <div class="dash-card-head">
-          <h2 class="dash-card-title" style="margin:0;">Quick Actions</h2>
-        </div>
-        <div class="dash-quick-actions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px;">
-          <button type="button" class="btn-primary dash-action-btn" data-qa="generate-qr">
-            <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span> Get Table QR Code
-          </button>
-          <button type="button" class="btn-outline dash-action-btn" data-qa="copy-link">
-            <span class="material-symbols-outlined" aria-hidden="true">content_copy</span> Copy Review Link
-          </button>
-          <button type="button" class="btn-outline dash-action-btn" data-qa="open-studio">
-            <span class="material-symbols-outlined" aria-hidden="true">storefront</span> Edit Restaurant Details
-          </button>
-        </div>
+      <div class="dash-quick-actions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px;">
+        <button type="button" class="btn-primary dash-action-btn" data-qa="generate-qr" style="padding:14px 18px;font-size:0.95rem;">
+          <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span> Get Table QR Code
+        </button>
+        <button type="button" class="btn-outline dash-action-btn" data-qa="open-studio" style="padding:14px 18px;font-size:0.95rem;background:#fff;">
+          <span class="material-symbols-outlined" aria-hidden="true">storefront</span> Edit Restaurant Details
+        </button>
       </div>
 
       <div class="dash-card">
         <div class="dash-card-head">
           <div>
-            <h2 class="dash-card-title">Recent Customer Feedback</h2>
-            <p class="dash-card-desc">Click any row to read full details</p>
+            <h2 class="dash-card-title">Latest Reviews</h2>
+            <p class="dash-card-desc">Tap any review to see full details</p>
           </div>
-          <button type="button" class="btn-outline dash-sm-btn" data-qa="view-feedback">See All Reviews</button>
+          <button type="button" class="btn-outline dash-sm-btn" data-qa="view-feedback">See All</button>
         </div>
         ${latest5.length === 0
-          ? `<div class="dash-empty-state">No feedback yet. Once customers tap a star and pick an option, it will show up here.</div>`
+          ? `<div class="dash-empty-state">No reviews yet. Share your table QR code to start collecting feedback.</div>`
           : `<div class="dash-table-wrap">
               <table class="dash-table">
                 <thead>
                   <tr>
                     <th>Rating</th>
-                    <th>What They Picked</th>
-                    <th>Comment</th>
+                    <th>Feedback</th>
                     <th>Date</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${latest5.map(f => {
                     const opts = [...(f.positives || []), ...(f.negatives || [])];
+                    const summary = opts.length ? opts.join(', ') : (f.comment || '—');
                     return `
                       <tr class="dash-clickable-row" data-fb-id="${escapeHtml(f.id)}">
                         <td><strong>${f.rating ? `${f.rating} ★` : '—'}</strong></td>
-                        <td>${opts.length ? escapeHtml(opts.join(', ')) : '<span class="dash-muted">No tags selected</span>'}</td>
-                        <td>${f.comment ? escapeHtml(f.comment) : '<span class="dash-muted">—</span>'}</td>
-                        <td>${escapeHtml(formatDateTime(f.ts))}</td>
+                        <td>${escapeHtml(summary)}</td>
+                        <td>${escapeHtml(formatDate(f.ts))}</td>
                       </tr>
                     `;
                   }).join('')}
@@ -282,21 +262,6 @@
               </table>
             </div>`
         }
-      </div>
-
-      <div class="dash-card">
-        <div class="dash-card-head">
-          <div>
-            <h2 class="dash-card-title">Customer Visits</h2>
-            <p class="dash-card-desc">${escapeHtml(summaryText)}</p>
-          </div>
-          <div class="dash-range-pills">
-            ${[7, 30, 90].map(d => `
-              <button type="button" class="dash-pill-btn${overviewRangeDays === d ? ' is-active' : ''}" data-ov-range="${d}">${d} Days</button>
-            `).join('')}
-          </div>
-        </div>
-        <div class="dash-chart-wrap">${activityChart}</div>
       </div>
     `;
 
@@ -404,11 +369,11 @@
     root.innerHTML = `
       <div class="dash-page-header">
         <div>
-          <h1 class="dash-title">Feedback Management</h1>
-          <p class="dash-subtitle">Category Configuration: <strong>${escapeHtml(catLabels[state.cat] || 'Custom')}</strong> · Private feedback and public Google Reviews remain separate and unbiased.</p>
+          <h1 class="dash-title">Customer Reviews</h1>
+          <p class="dash-subtitle">All ratings and comments from your customers</p>
         </div>
         <button type="button" id="export-feedback-csv-btn" class="btn-primary dash-sm-btn">
-          <span class="material-symbols-outlined" aria-hidden="true">download</span> Export CSV
+          <span class="material-symbols-outlined" aria-hidden="true">download</span> Download Excel (CSV)
         </button>
       </div>
 
@@ -459,12 +424,10 @@
               <table class="dash-table">
                 <thead>
                   <tr>
-                    <th>Feedback ID</th>
                     <th>Rating</th>
-                    <th>Selected Options</th>
-                    <th>Written Comment</th>
+                    <th>What They Picked</th>
+                    <th>Comment</th>
                     <th>Date</th>
-                    <th>Source</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -472,12 +435,10 @@
                     const opts = [...(f.positives || []), ...(f.negatives || [])];
                     return `
                       <tr class="dash-clickable-row" data-fb-id="${escapeHtml(f.id)}">
-                        <td><code>${escapeHtml(f.id)}</code></td>
                         <td><strong>${f.rating ? `${f.rating} ★` : '—'}</strong></td>
                         <td>${opts.length ? escapeHtml(opts.join(', ')) : '<span class="dash-muted">—</span>'}</td>
                         <td>${f.comment ? escapeHtml(f.comment) : '<span class="dash-muted">—</span>'}</td>
                         <td>${escapeHtml(formatDate(f.ts))}</td>
-                        <td><span class="dash-tag">${escapeHtml((f.src || 'direct').toUpperCase())}${f.loc ? ` · ${escapeHtml(f.loc)}` : ''}</span></td>
                       </tr>
                     `;
                   }).join('')}
