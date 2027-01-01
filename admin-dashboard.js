@@ -552,89 +552,31 @@
     root.innerHTML = `
       <div class="dash-page-header">
         <div>
-          <h1 class="dash-title">Analytics &amp; Conversion Funnel</h1>
-          <p class="dash-subtitle">Real tracked metrics only. Google Review button clicks measure outbound clicks, not confirmed Google posts.</p>
+          <h1 class="dash-title">Visits &amp; Stats</h1>
+          <p class="dash-subtitle">Simple summary of customer visits and downloadable report</p>
         </div>
-        <button type="button" id="export-analytics-btn" class="btn-primary dash-sm-btn">
-          <span class="material-symbols-outlined" aria-hidden="true">download</span> Export Report
+      </div>
+
+      <div class="dash-card" style="background:#123C33;color:#FFFFFF;border:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:22px 24px;">
+        <div>
+          <div style="font-size:1.1rem;font-weight:700;margin-bottom:4px;">Download Restaurant Report</div>
+          <div style="font-size:0.88rem;opacity:0.88;">Export all visits, QR/NFC scans, feedback count, and average rating as an Excel-ready CSV file.</div>
+        </div>
+        <button type="button" id="export-analytics-btn" class="btn-primary" style="background:#C8A24E;color:#123C33;border:none;font-weight:800;padding:13px 22px;font-size:0.95rem;border-radius:12px;display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,0.22);cursor:pointer;">
+          <span class="material-symbols-outlined" aria-hidden="true">download</span>
+          <span>Export Report (CSV)</span>
         </button>
       </div>
 
-      ${renderStorageNotice()}
-
-      <div class="dash-kpi-grid">
-        <div class="dash-card dash-kpi-card"><div class="dash-kpi-label">QR Scans</div><div class="dash-kpi-value">${qrVisits}</div></div>
-        <div class="dash-card dash-kpi-card"><div class="dash-kpi-label">NFC Scans</div><div class="dash-kpi-value">${nfcVisits}</div></div>
-        <div class="dash-card dash-kpi-card"><div class="dash-kpi-label">Total Page Visits</div><div class="dash-kpi-value">${totalVisits}</div></div>
-        <div class="dash-card dash-kpi-card"><div class="dash-kpi-label">Feedback Submissions</div><div class="dash-kpi-value">${submittedEvents}</div></div>
-        <div class="dash-card dash-kpi-card"><div class="dash-kpi-label">Google Review Clicks</div><div class="dash-kpi-value">${googleClicks}</div></div>
+      <div class="dash-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));">
+        <div class="dash-card dash-kpi-card"><div class="dash-kpi-label">Total Visits</div><div class="dash-kpi-value">${totalVisits}</div></div>
+        <div class="dash-card dash-kpi-card"><div class="dash-kpi-label">QR Visits</div><div class="dash-kpi-value">${qrVisits}</div></div>
+        <div class="dash-card dash-kpi-card"><div class="dash-kpi-label">NFC Visits</div><div class="dash-kpi-value">${nfcVisits}</div></div>
         <div class="dash-card dash-kpi-card"><div class="dash-kpi-label">Average Rating</div><div class="dash-kpi-value">${avgRating === '—' ? '—' : `${avgRating} ★`}</div></div>
       </div>
 
-      <div class="dash-two-col">
-        <div class="dash-card">
-          <h2 class="dash-card-title">Conversion Funnel</h2>
-          <div class="dash-funnel">
-            <div class="dash-funnel-step"><span>QR / NFC Scans</span><strong>${scans}</strong></div>
-            <div class="dash-funnel-arrow">↓</div>
-            <div class="dash-funnel-step"><span>Customer Page Opened</span><strong>${totalVisits} (${pct(totalVisits, Math.max(scans, totalVisits))})</strong></div>
-            <div class="dash-funnel-arrow">↓</div>
-            <div class="dash-funnel-step"><span>Rating Selected</span><strong>${ratingEvents} (${pct(ratingEvents, totalVisits)})</strong></div>
-            <div class="dash-funnel-arrow">↓</div>
-            <div class="dash-funnel-step"><span>Feedback Submitted</span><strong>${submittedEvents} (${pct(submittedEvents, totalVisits)})</strong></div>
-            <div class="dash-funnel-arrow">↓</div>
-            <div class="dash-funnel-step"><span>Google Review Button Clicked</span><strong>${googleClicks} (${pct(googleClicks, totalVisits)})</strong></div>
-          </div>
-        </div>
-
-        <div class="dash-card">
-          <h2 class="dash-card-title">Rating Distribution</h2>
-          <div class="dash-dist-list">
-            ${dist.map(d => {
-              const width = rated.length ? Math.round((d.count / rated.length) * 100) : 0;
-              return `
-                <div class="dash-dist-row">
-                  <span class="dash-dist-star">${d.star} ★</span>
-                  <div class="dash-dist-bar-bg"><div class="dash-dist-bar-fill" style="width:${width}%"></div></div>
-                  <span class="dash-dist-count">${d.count}</span>
-                </div>
-              `;
-            }).join('')}
-          </div>
-
-          <h3 class="dash-sub-title" style="margin-top:16px;">Source Comparison (QR vs NFC)</h3>
-          <div class="dash-source-grid">
-            <div class="dash-source-box">
-              <div class="dash-kpi-label">QR Performance</div>
-              <div><strong>${qrVisits}</strong> visits · <strong>${qrFb}</strong> submissions</div>
-            </div>
-            <div class="dash-source-box">
-              <div class="dash-kpi-label">NFC Performance</div>
-              <div><strong>${nfcVisits}</strong> visits · <strong>${nfcFb}</strong> submissions</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="dash-two-col">
-        <div class="dash-card">
-          <h2 class="dash-card-title">Most Selected Positive Options</h2>
-          ${topPos.length === 0
-            ? `<div class="dash-empty-state">No positive option selections recorded yet.</div>`
-            : `<ul class="dash-rank-list">${topPos.map(([k, v]) => `<li><span>${escapeHtml(k)}</span><strong>${v}</strong></li>`).join('')}</ul>`
-          }
-        </div>
-        <div class="dash-card">
-          <h2 class="dash-card-title">Frequently Reported Issues</h2>
-          ${topNeg.length === 0
-            ? `<div class="dash-empty-state">No negative issue selections recorded yet.</div>`
-            : `<ul class="dash-rank-list">${topNeg.map(([k, v]) => `<li><span>${escapeHtml(k)}</span><strong>${v}</strong></li>`).join('')}</ul>`
-          }
-        </div>
-      </div>
-
       <div id="traffic-visits-section" class="dash-card" style="margin-top: 18px;">
-        <div class="dash-loading-state">Loading Traffic &amp; Visits analytics...</div>
+        <div class="dash-loading-state">Loading visit details...</div>
       </div>
     `;
 
@@ -782,60 +724,25 @@
       liveBox.innerHTML = `
         <div class="dash-card-head">
           <div>
-            <h2 class="dash-card-title" style="margin:0;">Traffic &amp; Visits</h2>
-            <p class="dash-subtitle" style="margin:4px 0 0;">Anonymous visit tracking across QR, NFC, and Direct Link &middot; <strong>${escapeHtml(modeLabel)}</strong></p>
+            <h2 class="dash-card-title" style="margin:0;">Visit History</h2>
+            <p class="dash-subtitle" style="margin:4px 0 0;">Today: <strong>${todayVisits}</strong> &middot; Last 7 Days: <strong>${weeklyVisits}</strong> &middot; Total: <strong>${totalVisits}</strong></p>
           </div>
           <div class="dash-range-pills" role="group" aria-label="Trend window">
-            <button type="button" class="dash-pill ${trafficFilters.trendDays === 7 ? 'is-active' : ''}" data-traffic-trend="7">Weekly (7d)</button>
-            <button type="button" class="dash-pill ${trafficFilters.trendDays === 30 ? 'is-active' : ''}" data-traffic-trend="30">Monthly (30d)</button>
+            <button type="button" class="dash-pill ${trafficFilters.trendDays === 7 ? 'is-active' : ''}" data-traffic-trend="7">7 Days</button>
+            <button type="button" class="dash-pill ${trafficFilters.trendDays === 30 ? 'is-active' : ''}" data-traffic-trend="30">30 Days</button>
           </div>
         </div>
 
         ${errorHtml}
 
-        <div class="dash-kpi-grid" style="margin-top:14px;">
-          <div class="dash-kpi-card"><div class="dash-kpi-label">Total Visits</div><div class="dash-kpi-value">${totalVisits}</div></div>
-          <div class="dash-kpi-card"><div class="dash-kpi-label">QR Visits</div><div class="dash-kpi-value">${qrCount}</div><div class="dash-kpi-sub">${pct(qrCount, totalVisits)} of traffic</div></div>
-          <div class="dash-kpi-card"><div class="dash-kpi-label">NFC Visits</div><div class="dash-kpi-value">${nfcCount}</div><div class="dash-kpi-sub">${pct(nfcCount, totalVisits)} of traffic</div></div>
-          <div class="dash-kpi-card"><div class="dash-kpi-label">Direct Link Visits</div><div class="dash-kpi-value">${directCount}</div><div class="dash-kpi-sub">${pct(directCount, totalVisits)} of traffic</div></div>
-          <div class="dash-kpi-card"><div class="dash-kpi-label">Unique Visitors</div><div class="dash-kpi-value">${uniqueVisitors}</div><div class="dash-kpi-sub">Anonymous sessions</div></div>
-          <div class="dash-kpi-card"><div class="dash-kpi-label">Repeat Visits</div><div class="dash-kpi-value">${repeatVisits}</div><div class="dash-kpi-sub">Returning sessions</div></div>
-          <div class="dash-kpi-card"><div class="dash-kpi-label">Today's Visits</div><div class="dash-kpi-value">${todayVisits}</div></div>
-          <div class="dash-kpi-card"><div class="dash-kpi-label">Last 7 Days</div><div class="dash-kpi-value">${weeklyVisits}</div></div>
-          <div class="dash-kpi-card"><div class="dash-kpi-label">Last 30 Days</div><div class="dash-kpi-value">${monthlyVisits}</div></div>
-        </div>
-
-        <div class="dash-two-col" style="margin-top:16px;">
-          <div class="dash-card" style="box-shadow:none;">
-            <h3 class="dash-card-title">${trafficFilters.trendDays === 30 ? 'Monthly' : 'Weekly'} Visit Trend</h3>
-            ${trendSvg}
-          </div>
-          <div class="dash-card" style="box-shadow:none;">
-            <h3 class="dash-card-title">QR vs NFC vs Direct Link</h3>
-            <div class="dash-source-bars">
-              <div class="dash-progress-row">
-                <span>QR Code (${qrCount})</span>
-                <div class="dash-progress-track"><div class="dash-progress-fill" style="width:${pct(qrCount, totalVisits)}"></div></div>
-                <strong>${pct(qrCount, totalVisits)}</strong>
-              </div>
-              <div class="dash-progress-row">
-                <span>NFC Tag (${nfcCount})</span>
-                <div class="dash-progress-track"><div class="dash-progress-fill dash-fill-gold" style="width:${pct(nfcCount, totalVisits)}"></div></div>
-                <strong>${pct(nfcCount, totalVisits)}</strong>
-              </div>
-              <div class="dash-progress-row">
-                <span>Direct Link (${directCount})</span>
-                <div class="dash-progress-track"><div class="dash-progress-fill" style="width:${pct(directCount, totalVisits)};opacity:0.6;"></div></div>
-                <strong>${pct(directCount, totalVisits)}</strong>
-              </div>
-            </div>
-          </div>
+        <div style="margin-top:12px;">
+          ${trendSvg}
         </div>
 
         <div style="margin-top:18px;">
           <div class="dash-card-head" style="margin-bottom:10px;">
-            <h3 class="dash-card-title" style="margin:0;">Recent Activity Table</h3>
-            <span class="dash-subtitle" style="margin:0;">Showing ${filteredRows.length} of ${totalVisits} visits</span>
+            <h3 class="dash-card-title" style="margin:0;">Recent Visits</h3>
+            <span class="dash-subtitle" style="margin:0;">Showing ${filteredRows.length} of ${totalVisits}</span>
           </div>
 
           <div class="dash-traffic-filters">
