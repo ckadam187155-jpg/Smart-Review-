@@ -160,7 +160,7 @@
   }
 
   // ══════════════════════════════════════════════════════════════
-  // TAB 1: OVERVIEW
+  // TAB 1: HOME (SIMPLE RESTAURANT MANAGER OVERVIEW)
   // ══════════════════════════════════════════════════════════════
   function renderOverview() {
     const root = $('#tab-overview');
@@ -169,56 +169,36 @@
     const events = api().getEvents();
     const feedback = api().getFeedback();
 
-    const todayStr = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const todayStr = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
     const initials = api().getBusinessInitials(state.n || 'REVSTIQ');
     const logoHtml = state.l
       ? `<img src="${escapeHtml(state.l)}" alt="" class="dash-welcome-logo-img">`
       : `<span>${escapeHtml(initials)}</span>`;
 
     const currEvents = events.filter(e => withinDays(e.ts, overviewRangeDays));
-    const prevEvents = events.filter(e => inPreviousPeriod(e.ts, overviewRangeDays));
     const currFb = feedback.filter(f => withinDays(f.ts, overviewRangeDays));
-    const prevFb = feedback.filter(f => inPreviousPeriod(f.ts, overviewRangeDays));
 
-    const qrScans = currEvents.filter(e => e.type === 'page_visit' && e.src === 'qr').length;
-    const prevQr = prevEvents.filter(e => e.type === 'page_visit' && e.src === 'qr').length;
-
-    const nfcScans = currEvents.filter(e => e.type === 'page_visit' && e.src === 'nfc').length;
-    const prevNfc = prevEvents.filter(e => e.type === 'page_visit' && e.src === 'nfc').length;
-
-    const fbCount = currFb.length;
-    const prevFbCount = prevFb.length;
-
-    const googleClicks = currEvents.filter(e => e.type === 'google_click').length;
-    const prevGoogle = prevEvents.filter(e => e.type === 'google_click').length;
+    const totalVisits = currEvents.filter(e => e.type === 'page_visit').length;
+    const happyCount = currFb.filter(f => f.rating >= 4).length;
+    const issuesCount = currFb.filter(f => f.rating > 0 && f.rating <= 3).length;
 
     const ratedFb = currFb.filter(f => f.rating > 0);
     const avgRating = ratedFb.length ? (ratedFb.reduce((s, f) => s + f.rating, 0) / ratedFb.length).toFixed(1) : '—';
-    const prevRated = prevFb.filter(f => f.rating > 0);
-    const prevAvg = prevRated.length ? (prevRated.reduce((s, f) => s + f.rating, 0) / prevRated.length).toFixed(1) : null;
-
-    const totalInteractions = currEvents.length;
-    const prevInteractions = prevEvents.length;
 
     const kpis = [
-      { label: 'Total QR Scans', val: qrScans, trend: pctTrend(qrScans, prevQr), icon: 'qr_code_scanner' },
-      { label: 'Total NFC Scans', val: nfcScans, trend: pctTrend(nfcScans, prevNfc), icon: 'contactless' },
-      { label: 'Total Feedback Received', val: fbCount, trend: pctTrend(fbCount, prevFbCount), icon: 'forum' },
-      { label: 'Google Review Clicks', val: googleClicks, trend: pctTrend(googleClicks, prevGoogle), icon: 'open_in_new' },
-      { label: 'Average Star Rating', val: avgRating === '—' ? '—' : `${avgRating} ★`, trend: prevAvg ? { label: `Prev ${prevAvg} ★`, dir: 'flat' } : { label: `${ratedFb.length} rated`, dir: 'flat' }, icon: 'star' },
-      { label: 'Total Customer Interactions', val: totalInteractions, trend: pctTrend(totalInteractions, prevInteractions), icon: 'touch_app' }
+      { label: 'Total Visits', val: totalVisits, sub: `Last ${overviewRangeDays} days (QR, NFC & Link)`, icon: 'groups', dir: 'flat' },
+      { label: 'Average Rating', val: avgRating === '—' ? '—' : `${avgRating} ★`, sub: ratedFb.length ? `From ${ratedFb.length} customer rating(s)` : 'No ratings yet', icon: 'star', dir: 'flat' },
+      { label: 'Happy Customers (4–5 ★)', val: happyCount, sub: 'Great experiences', icon: 'sentiment_satisfied', dir: 'up' },
+      { label: 'Needs Attention (1–3 ★)', val: issuesCount, sub: 'Issues to review', icon: 'report_problem', dir: issuesCount > 0 ? 'down' : 'flat' }
     ];
 
     const latest5 = feedback.slice(0, 5);
     const activityChart = buildActivitySvg(events, overviewRangeDays);
 
-    // Business summary from actual data
-    let summaryText = 'No customer interactions recorded in this browser yet. Share your QR/NFC link or open Live Preview to test tracking.';
-    if (totalInteractions > 0 || feedback.length > 0) {
-      const topSource = qrScans >= nfcScans ? 'QR Code' : 'NFC Tag';
-      summaryText = `Recorded ${totalInteractions} customer interaction(s) and ${fbCount} feedback submission(s) in the last ${overviewRangeDays} days.` +
-        (ratedFb.length > 0 ? ` Average rating is ${avgRating}/5 across ${ratedFb.length} rated visit(s).` : '') +
-        (qrScans + nfcScans > 0 ? ` Top scan source: ${topSource}.` : '');
+    let summaryText = 'No visits yet. Share your table QR code or review link to start seeing customer feedback here.';
+    if (totalVisits > 0 || feedback.length > 0) {
+      summaryText = `In the last ${overviewRangeDays} days, ${totalVisits} customer(s) opened your page and ${currFb.length} left feedback.` +
+        (issuesCount > 0 ? ` ${issuesCount} customer(s) reported an issue you can check above.` : ' No issues reported!');
     }
 
     root.innerHTML = `
@@ -226,19 +206,17 @@
         <div class="dash-welcome-left">
           <div class="dash-welcome-logo">${logoHtml}</div>
           <div>
-            <h1 class="dash-title">Welcome back, ${escapeHtml(state.n || 'Business Owner')}</h1>
-            <p class="dash-subtitle">${escapeHtml(todayStr)}</p>
+            <h1 class="dash-title">${escapeHtml(state.n || 'My Restaurant')}</h1>
+            <p class="dash-subtitle">${escapeHtml(todayStr)} · Simple Manager Summary</p>
           </div>
         </div>
-        <div class="dash-status-pill">
-          <span class="dash-status-dot"></span>
-          <span>Active · Local Session</span>
-        </div>
+        <button type="button" class="btn-primary dash-sm-btn" data-qa="live-preview">
+          <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span>
+          <span>Open Customer Page</span>
+        </button>
       </div>
 
-      ${renderStorageNotice()}
-
-      <div class="dash-kpi-grid">
+      <div class="dash-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));">
         ${kpis.map(k => `
           <div class="dash-card dash-kpi-card">
             <div class="dash-kpi-top">
@@ -246,74 +224,46 @@
               <span class="material-symbols-outlined dash-kpi-icon" aria-hidden="true">${k.icon}</span>
             </div>
             <div class="dash-kpi-value">${escapeHtml(k.val)}</div>
-            <div class="dash-kpi-trend is-${k.trend.dir}">${escapeHtml(k.trend.label)}</div>
+            <div class="dash-kpi-trend is-${k.dir}">${escapeHtml(k.sub)}</div>
           </div>
         `).join('')}
       </div>
 
-      <div class="dash-two-col">
-        <div class="dash-card">
-          <div class="dash-card-head">
-            <div>
-              <h2 class="dash-card-title">Activity Overview</h2>
-              <p class="dash-card-desc">Customer interactions over the selected window</p>
-            </div>
-            <div class="dash-range-pills">
-              ${[7, 30, 90].map(d => `
-                <button type="button" class="dash-pill-btn${overviewRangeDays === d ? ' is-active' : ''}" data-ov-range="${d}">${d}d</button>
-              `).join('')}
-            </div>
-          </div>
-          <div class="dash-chart-wrap">${activityChart}</div>
+      <div class="dash-card">
+        <div class="dash-card-head">
+          <h2 class="dash-card-title" style="margin:0;">Quick Actions</h2>
         </div>
-
-        <div class="dash-card">
-          <div class="dash-card-head">
-            <h2 class="dash-card-title">Quick Actions</h2>
-          </div>
-          <div class="dash-quick-actions">
-            <button type="button" class="btn-primary dash-action-btn" data-qa="generate-qr">
-              <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span> Generate QR
-            </button>
-            <button type="button" class="btn-outline dash-action-btn" data-qa="copy-link">
-              <span class="material-symbols-outlined" aria-hidden="true">content_copy</span> Copy Client Link
-            </button>
-            <button type="button" class="btn-outline dash-action-btn" data-qa="live-preview">
-              <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span> Open Live Preview
-            </button>
-            <button type="button" class="btn-outline dash-action-btn" data-qa="view-feedback">
-              <span class="material-symbols-outlined" aria-hidden="true">reviews</span> View Feedback
-            </button>
-            <button type="button" class="btn-outline dash-action-btn" data-qa="open-studio">
-              <span class="material-symbols-outlined" aria-hidden="true">tune</span> Open Business Studio
-            </button>
-          </div>
-          <div class="dash-summary-box">
-            <div class="dash-summary-label">Business Summary</div>
-            <p class="dash-summary-text">${escapeHtml(summaryText)}</p>
-          </div>
+        <div class="dash-quick-actions" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:12px;">
+          <button type="button" class="btn-primary dash-action-btn" data-qa="generate-qr">
+            <span class="material-symbols-outlined" aria-hidden="true">qr_code_2</span> Get Table QR Code
+          </button>
+          <button type="button" class="btn-outline dash-action-btn" data-qa="copy-link">
+            <span class="material-symbols-outlined" aria-hidden="true">content_copy</span> Copy Review Link
+          </button>
+          <button type="button" class="btn-outline dash-action-btn" data-qa="open-studio">
+            <span class="material-symbols-outlined" aria-hidden="true">storefront</span> Edit Restaurant Details
+          </button>
         </div>
       </div>
 
       <div class="dash-card">
         <div class="dash-card-head">
           <div>
-            <h2 class="dash-card-title">Recent Feedback</h2>
-            <p class="dash-card-desc">Latest 5 submissions</p>
+            <h2 class="dash-card-title">Recent Customer Feedback</h2>
+            <p class="dash-card-desc">Click any row to read full details</p>
           </div>
-          <button type="button" class="btn-outline dash-sm-btn" data-qa="view-feedback">View All</button>
+          <button type="button" class="btn-outline dash-sm-btn" data-qa="view-feedback">See All Reviews</button>
         </div>
         ${latest5.length === 0
-          ? `<div class="dash-empty-state">No feedback recorded yet. When customers submit feedback, the latest 5 entries will appear here.</div>`
+          ? `<div class="dash-empty-state">No feedback yet. Once customers tap a star and pick an option, it will show up here.</div>`
           : `<div class="dash-table-wrap">
               <table class="dash-table">
                 <thead>
                   <tr>
                     <th>Rating</th>
-                    <th>Selected Options</th>
+                    <th>What They Picked</th>
+                    <th>Comment</th>
                     <th>Date</th>
-                    <th>Source</th>
-                    <th>Status</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -323,9 +273,8 @@
                       <tr class="dash-clickable-row" data-fb-id="${escapeHtml(f.id)}">
                         <td><strong>${f.rating ? `${f.rating} ★` : '—'}</strong></td>
                         <td>${opts.length ? escapeHtml(opts.join(', ')) : '<span class="dash-muted">No tags selected</span>'}</td>
+                        <td>${f.comment ? escapeHtml(f.comment) : '<span class="dash-muted">—</span>'}</td>
                         <td>${escapeHtml(formatDateTime(f.ts))}</td>
-                        <td><span class="dash-tag">${escapeHtml((f.src || 'direct').toUpperCase())}</span></td>
-                        <td><span class="dash-status-chip">${escapeHtml(f.status || 'Recorded')}</span></td>
                       </tr>
                     `;
                   }).join('')}
@@ -333,6 +282,21 @@
               </table>
             </div>`
         }
+      </div>
+
+      <div class="dash-card">
+        <div class="dash-card-head">
+          <div>
+            <h2 class="dash-card-title">Customer Visits</h2>
+            <p class="dash-card-desc">${escapeHtml(summaryText)}</p>
+          </div>
+          <div class="dash-range-pills">
+            ${[7, 30, 90].map(d => `
+              <button type="button" class="dash-pill-btn${overviewRangeDays === d ? ' is-active' : ''}" data-ov-range="${d}">${d} Days</button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="dash-chart-wrap">${activityChart}</div>
       </div>
     `;
 
